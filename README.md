@@ -8,7 +8,7 @@ A collection of reusable Claude Code skills for Cloud Beacon development, includ
 Clone this repo and copy the `.claude/commands/` folder to your project:
 
 ```powershell
-git clone https://github.com/cloudbeacondev/cloud-beacon-skills.git
+git clone https://github.com/cloud-beacon/cloud-beacon-skills.git
 Copy-Item -Path "cloud-beacon-skills\.claude" -Destination "path\to\your\project\" -Recurse
 ```
 
@@ -72,7 +72,7 @@ Copy-Item -Path "cloud-beacon-skills\.claude\commands\*" -Destination "$env:USER
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| CB Agent | `/cb-agent` | Automated ADO work item processor for CloudBeacon development |
+| AB Agent | `/ab-agent` | Automated ADO work item processor for Alta Beacon development |
 
 ## Usage
 
@@ -96,7 +96,7 @@ Claude will guide you through the process, asking for necessary parameters and c
 │   ├── d365-create-docs.md # Documentation generation
 │   └── d365-fix-encoding.md# Utility
 ├── Automation
-│   └── cb-agent.md         # ADO integration
+│   └── ab-agent.md         # ADO integration
 └── D365-SKILLS-README.md   # Skills reference
 ```
 

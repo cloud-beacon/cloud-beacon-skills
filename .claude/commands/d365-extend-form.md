@@ -34,8 +34,8 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 ```
 
 Examples:
-- `InventTable.cbExtension`
-- `SalesTable.cbExtension`
+- `InventTable.abExtension`
+- `SalesTable.abExtension`
 - `CustTable.myExtension`
 
 ## AxFormExtension Template
@@ -44,7 +44,7 @@ Examples:
 <?xml version="1.0" encoding="utf-8"?>
 <AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns="Microsoft.Dynamics.AX.Metadata.V6">
-	<Name>InventTable.cbExtension</Name>
+	<Name>InventTable.abExtension</Name>
 	<Customizations />
 	<ExtensionComponents>
 		<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
@@ -64,15 +64,15 @@ Examples:
 <?xml version="1.0" encoding="utf-8"?>
 <AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns="Microsoft.Dynamics.AX.Metadata.V6">
-	<Name>InventTable.cbExtension</Name>
+	<Name>InventTable.abExtension</Name>
 	<Customizations />
 	<ExtensionComponents>
 		<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-			<Name>cbCustomField</Name>
+			<Name>abCustomField</Name>
 			<ExtendedControl i:type="AxFormStringControl">
-				<Name>cbCustomField</Name>
+				<Name>abCustomField</Name>
 				<Type>String</Type>
-				<DataField>cbCustomField</DataField>
+				<DataField>abCustomField</DataField>
 				<DataSource>InventTable</DataSource>
 			</ExtendedControl>
 			<ParentControl>GeneralTab</ParentControl>
@@ -98,28 +98,28 @@ Examples:
 ```xml
 <ExtensionComponents>
 	<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-		<Name>cbPLMStatus</Name>
+		<Name>abPLMStatus</Name>
 		<ExtendedControl i:type="AxFormComboBoxControl">
-			<Name>cbPLMStatus</Name>
+			<Name>abPLMStatus</Name>
 			<Type>ComboBox</Type>
-			<DataField>cbPLMStatus</DataField>
+			<DataField>abPLMStatus</DataField>
 			<DataSource>InventTable</DataSource>
 		</ExtendedControl>
 		<ParentControl>DetailsTab</ParentControl>
 		<PositionType>End</PositionType>
 	</AxFormExtensionComponent>
 	<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-		<Name>cbLastSyncDateTime</Name>
+		<Name>abLastSyncDateTime</Name>
 		<ExtendedControl i:type="AxFormDateTimeControl">
-			<Name>cbLastSyncDateTime</Name>
+			<Name>abLastSyncDateTime</Name>
 			<Type>DateTime</Type>
-			<DataField>cbLastSyncDateTime</DataField>
+			<DataField>abLastSyncDateTime</DataField>
 			<DataSource>InventTable</DataSource>
 			<AllowEdit>No</AllowEdit>
 		</ExtendedControl>
 		<ParentControl>DetailsTab</ParentControl>
 		<PositionType>AfterItem</PositionType>
-		<PreviousItem>cbPLMStatus</PreviousItem>
+		<PreviousItem>abPLMStatus</PreviousItem>
 	</AxFormExtensionComponent>
 </ExtensionComponents>
 ```
@@ -144,22 +144,22 @@ Examples:
 ```xml
 <ExtensionComponents>
 	<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-		<Name>cbPLMGroup</Name>
+		<Name>abPLMGroup</Name>
 		<ExtendedControl i:type="AxFormGroupControl">
-			<Name>cbPLMGroup</Name>
+			<Name>abPLMGroup</Name>
 			<Type>Group</Type>
-			<Caption>@CloudBeacon:PLMIntegration</Caption>
+			<Caption>@AltaBeacon:PLMIntegration</Caption>
 			<Controls>
 				<AxFormControl xmlns="" i:type="AxFormComboBoxControl">
-					<Name>cbPLMStatus</Name>
+					<Name>abPLMStatus</Name>
 					<Type>ComboBox</Type>
-					<DataField>cbPLMStatus</DataField>
+					<DataField>abPLMStatus</DataField>
 					<DataSource>InventTable</DataSource>
 				</AxFormControl>
 				<AxFormControl xmlns="" i:type="AxFormDateTimeControl">
-					<Name>cbLastSyncDateTime</Name>
+					<Name>abLastSyncDateTime</Name>
 					<Type>DateTime</Type>
-					<DataField>cbLastSyncDateTime</DataField>
+					<DataField>abLastSyncDateTime</DataField>
 					<DataSource>InventTable</DataSource>
 					<AllowEdit>No</AllowEdit>
 				</AxFormControl>
@@ -175,20 +175,20 @@ Examples:
 
 ```xml
 <AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-	<Name>cbPLMTabPage</Name>
+	<Name>abPLMTabPage</Name>
 	<ExtendedControl i:type="AxFormTabPageControl">
-		<Name>cbPLMTabPage</Name>
+		<Name>abPLMTabPage</Name>
 		<Type>TabPage</Type>
-		<Caption>@CloudBeacon:PLMIntegration</Caption>
+		<Caption>@AltaBeacon:PLMIntegration</Caption>
 		<Controls>
 			<AxFormControl xmlns="" i:type="AxFormGroupControl">
-				<Name>cbPLMFieldsGroup</Name>
+				<Name>abPLMFieldsGroup</Name>
 				<Type>Group</Type>
 				<Controls>
 					<AxFormControl xmlns="" i:type="AxFormComboBoxControl">
-						<Name>cbPLMStatus</Name>
+						<Name>abPLMStatus</Name>
 						<Type>ComboBox</Type>
-						<DataField>cbPLMStatus</DataField>
+						<DataField>abPLMStatus</DataField>
 						<DataSource>InventTable</DataSource>
 					</AxFormControl>
 				</Controls>
@@ -205,12 +205,12 @@ Examples:
 
 ```xml
 <AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
-	<Name>cbSyncButton</Name>
+	<Name>abSyncButton</Name>
 	<ExtendedControl i:type="AxFormMenuFunctionButtonControl">
-		<Name>cbSyncButton</Name>
+		<Name>abSyncButton</Name>
 		<Type>MenuFunctionButton</Type>
-		<Text>@CloudBeacon:SyncWithPLM</Text>
-		<MenuItemName>cbPLMSync</MenuItemName>
+		<Text>@AltaBeacon:SyncWithPLM</Text>
+		<MenuItemName>abPLMSync</MenuItemName>
 		<MenuItemType>Action</MenuItemType>
 	</ExtendedControl>
 	<ParentControl>MaintenanceButtonGroup</ParentControl>
@@ -243,10 +243,10 @@ To add a new data source (e.g., for a related table with extended fields):
 ```xml
 <ExtensionComponents>
 	<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentDataSource">
-		<Name>cbRelatedTable</Name>
+		<Name>abRelatedTable</Name>
 		<ExtendedDataSource>
-			<Name>cbRelatedTable</Name>
-			<Table>cbRelatedTable</Table>
+			<Name>abRelatedTable</Name>
+			<Table>abRelatedTable</Table>
 			<JoinSource>InventTable</JoinSource>
 			<LinkType>OuterJoin</LinkType>
 			<InsertIfEmpty>No</InsertIfEmpty>
@@ -255,7 +255,7 @@ To add a new data source (e.g., for a related table with extended fields):
 			<DataSourceLinks>
 				<AxFormDataSourceLink>
 					<Name>InventTableLink</Name>
-					<Field>cbRelatedRecId</Field>
+					<Field>abRelatedRecId</Field>
 					<RelatedField>RecId</RelatedField>
 				</AxFormDataSourceLink>
 			</DataSourceLinks>
@@ -272,14 +272,14 @@ Methods are NOT added in the form extension XML. Instead, create a separate **ex
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableForm_cbExtension</Name>
+	<Name>InventTableForm_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension class for InventTable form.
 /// </summary>
 [ExtensionOf(formStr(InventTable))]
-final class InventTableForm_cbExtension
+final class InventTableForm_abExtension
 {
 }
 ]]></Declaration>
@@ -292,18 +292,18 @@ final class InventTableForm_cbExtension
         next init();
 
         // Custom initialization after form init
-        this.cbInitCustomControls();
+        this.abInitCustomControls();
     }
 
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbInitCustomControls</Name>
+				<Name>abInitCustomControls</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Initializes custom controls added by extension.
     /// </summary>
-    private void cbInitCustomControls()
+    private void abInitCustomControls()
     {
         // Custom control initialization
     }
@@ -320,14 +320,14 @@ final class InventTableForm_cbExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableFormDS_cbExtension</Name>
+	<Name>InventTableFormDS_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension for InventTable form data source.
 /// </summary>
 [ExtensionOf(formDataSourceStr(InventTable, InventTable))]
-final class InventTableFormDS_cbExtension
+final class InventTableFormDS_abExtension
 {
 }
 ]]></Declaration>
@@ -341,7 +341,7 @@ final class InventTableFormDS_cbExtension
 
         // Add custom query ranges
         QueryBuildDataSource qbds = this.query().dataSourceTable(tableNum(InventTable));
-        qbds.addRange(fieldNum(InventTable, cbPLMStatus)).value(queryValue(cbSyncStatus::Pending));
+        qbds.addRange(fieldNum(InventTable, abPLMStatus)).value(queryValue(abSyncStatus::Pending));
     }
 
 ]]></Source>
@@ -355,7 +355,7 @@ final class InventTableFormDS_cbExtension
 
         // Custom logic when record becomes active
         InventTable inventTable = this.cursor();
-        // Do something with inventTable.cbCustomField
+        // Do something with inventTable.abCustomField
 
         return ret;
     }
@@ -372,14 +372,14 @@ final class InventTableFormDS_cbExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableFormCtrl_cbExtension</Name>
+	<Name>InventTableFormCtrl_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension for specific form control.
 /// </summary>
 [ExtensionOf(formControlStr(InventTable, ItemId))]
-final class InventTableFormCtrl_cbExtension
+final class InventTableFormCtrl_abExtension
 {
 }
 ]]></Declaration>
@@ -426,20 +426,20 @@ Common parent control patterns:
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxFormExtension\InventTable.cbExtension.xml">
+<Content Include="AxFormExtension\InventTable.abExtension.xml">
   <SubType>Content</SubType>
-  <Name>InventTable.cbExtension</Name>
-  <Link>Form Extensions\InventTable.cbExtension</Link>
+  <Name>InventTable.abExtension</Name>
+  <Link>Form Extensions\InventTable.abExtension</Link>
 </Content>
 ```
 
 If you also created CoC extension classes:
 
 ```xml
-<Content Include="AxClass\InventTableForm_cbExtension.xml">
+<Content Include="AxClass\InventTableForm_abExtension.xml">
   <SubType>Content</SubType>
-  <Name>InventTableForm_cbExtension</Name>
-  <Link>Classes\InventTableForm_cbExtension</Link>
+  <Name>InventTableForm_abExtension</Name>
+  <Link>Classes\InventTableForm_abExtension</Link>
 </Content>
 ```
 

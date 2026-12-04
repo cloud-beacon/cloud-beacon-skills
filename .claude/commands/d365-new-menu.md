@@ -354,8 +354,8 @@ MyProcessLabel=Run My Process
 
 | Artifact | Convention | Example |
 |----------|------------|---------|
-| Menu | `<Area>Menu` | `CloudBeaconMenu` |
-| Menu Extension | `<TargetMenu>.<YourPrefix>Extension` | `MainMenu.CloudBeaconExtension` |
+| Menu | `<Area>Menu` | `AltaBeaconMenu` |
+| Menu Extension | `<TargetMenu>.<YourPrefix>Extension` | `MainMenu.AltaBeaconExtension` |
 | Display Menu Item | Same as form name | `MyProductList` |
 | Action Menu Item | Describes action | `RunProductSync` |
 

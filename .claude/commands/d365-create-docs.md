@@ -3,7 +3,7 @@
 <command-name>d365-create-docs</command-name>
 
 <description>
-Generate standardized documentation for a CloudBeacon D365 F&O module. Creates three coordinated guides following the established PLM/SOV documentation patterns: Architecture (for developers), User Guide (for end users), and Functional Guide (for consultants/analysts).
+Generate standardized documentation for a AltaBeacon D365 F&O module. Creates three coordinated guides following the established PLM/SOV documentation patterns: Architecture (for developers), User Guide (for end users), and Functional Guide (for consultants/analysts).
 </description>
 
 ## Instructions
@@ -18,12 +18,12 @@ Before writing, explore the codebase to understand:
 2. **Tables**: Main tables, parameters tables, extension tables
 3. **Enums**: Status enums, type enums, configuration enums
 4. **Forms**: Main forms, list pages, setup forms
-5. **Menu structure**: Where does this fit in the CloudBeacon menu?
+5. **Menu structure**: Where does this fit in the AltaBeacon menu?
 6. **Security**: Privileges, duties, roles
 7. **Batch jobs**: Controllers, services, queries
 8. **Integration points**: Extensions to standard D365 tables/forms
 
-Use Grep and Glob to find all related artifacts with the module prefix (e.g., `cbSOV*`, `cbPLM*`).
+Use Grep and Glob to find all related artifacts with the module prefix (e.g., `abSOV*`, `abPLM*`).
 
 ### Step 2: Create Documentation Folder
 
@@ -40,7 +40,7 @@ Example: `.reference/OrderValidation/`, `.reference/PLM/`, `.reference/Pricing/`
 **Required sections**:
 
 ```markdown
-# Cloud Beacon <Module Name> — Architecture Document
+# Alta Beacon <Module Name> — Architecture Document
 
 **Audience**: Internal Developers, Solution Architects
 **Version**: 1.0
@@ -113,7 +113,7 @@ Links to other relevant docs.
 **Required sections**:
 
 ```markdown
-# Cloud Beacon <Module Name> — User Guide
+# Alta Beacon <Module Name> — User Guide
 
 **Audience**: End users and administrators
 **Version**: 1.0
@@ -192,7 +192,7 @@ Bullet list of best practices for users.
 **Required sections**:
 
 ```markdown
-# Cloud Beacon <Module Name> — Functional Guide
+# Alta Beacon <Module Name> — Functional Guide
 
 **Audience**: Implementation consultants, business analysts, and IT administrators
 **Version**: 1.0
@@ -200,7 +200,7 @@ Bullet list of best practices for users.
 
 ## Introduction
 
-### What Is Cloud Beacon <Module Name>?
+### What Is Alta Beacon <Module Name>?
 One paragraph positioning statement.
 
 ### Key Capabilities
@@ -310,7 +310,7 @@ If `.reference/README.md` exists, add entry for the new documentation folder.
 ```
 User: /d365-create-docs for the Order Validation module
 User: /d365-create-docs Pricing
-User: /d365-create-docs cbLicense
+User: /d365-create-docs abLicense
 ```
 
 ## Output
@@ -320,4 +320,4 @@ Creates three files in `.reference/<ModuleName>/`:
 - `<prefix>-user-guide.md` — End user guide
 - `<prefix>-functional-guide.md` — Functional specification
 
-Each document follows the established CloudBeacon documentation patterns and is ready for review.
+Each document follows the established AltaBeacon documentation patterns and is ready for review.

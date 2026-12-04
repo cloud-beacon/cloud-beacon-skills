@@ -1,6 +1,6 @@
-# cb-agent: Automated ADO Work Item Processor
+# ab-agent: Automated ADO Work Item Processor
 
-You are processing Azure DevOps work items tagged `cb-agent`. Follow each phase exactly. Process work items sequentially — one branch/PR per work item.
+You are processing Azure DevOps work items tagged `ab-agent`. Follow each phase exactly. Process work items sequentially — one branch/PR per work item.
 
 **ADO Process Template**: Agile (work item types: Bug, User Story, Task; states: New, Active, Resolved, Closed).
 **Note**: `az boards work-item update` does NOT accept `--project` — rely on the configured defaults.
@@ -20,10 +20,10 @@ If this fails, stop and tell the user to run `az login` and `az devops configure
 Run this WIQL query to find all eligible work items:
 
 ```bash
-az boards query --wiql "SELECT [System.Id],[System.Title],[System.WorkItemType],[System.State],[System.CreatedDate] FROM workitems WHERE [System.Tags] Contains 'cb-agent' AND [System.State] = 'New' ORDER BY [System.CreatedDate] ASC" --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
+az boards query --wiql "SELECT [System.Id],[System.Title],[System.WorkItemType],[System.State],[System.CreatedDate] FROM workitems WHERE [System.Tags] Contains 'ab-agent' AND [System.State] = 'New' ORDER BY [System.CreatedDate] ASC" --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
 ```
 
-**If no results**: Report "No work items found with `cb-agent` tag in state `New`." and stop.
+**If no results**: Report "No work items found with `ab-agent` tag in state `New`." and stop.
 
 **If results found**:
 1. Display a numbered list to the user: `[ID] [Type] — [Title]`
@@ -52,7 +52,7 @@ Extract from the JSON response:
 ### 1b. Update work item to Active
 
 ```bash
-az boards work-item update --id <ID> --state Active --discussion "cb-agent analysis started — fetching details and searching codebase." --org https://dev.azure.com/cloudbeacondev --output json
+az boards work-item update --id <ID> --state Active --discussion "ab-agent analysis started — fetching details and searching codebase." --org https://dev.azure.com/cloudbeacondev --output json
 ```
 
 ### 1c. Analyze the codebase
@@ -74,7 +74,7 @@ Based on the description and affected component:
 
 If ANY of these are true, go to **Phase 5 (Escape Hatch)** instead of Phase 2:
 - Description is too vague to identify the affected component
-- The change requires modifying standard D365 objects (not `cb`-prefixed)
+- The change requires modifying standard D365 objects (not `ab`-prefixed)
 - The change spans more than 15 files
 - The change requires database schema migrations or data fixes
 - The change requires human judgment on UX/business rules not specified in the work item
@@ -88,7 +88,7 @@ If ANY of these are true, go to **Phase 5 (Escape Hatch)** instead of Phase 2:
 
 Ensure you're on the latest `main`:
 ```bash
-cd "K:/AosService/PackagesLocalDirectory/CloudBeacon/CloudBeacon"
+cd "K:/AosService/PackagesLocalDirectory/AltaBeacon/AltaBeacon"
 git fetch origin
 git checkout main
 git pull origin main
@@ -103,31 +103,31 @@ Create and switch to a new branch:
 
 Follow ALL CLAUDE.md conventions:
 - **CRLF line endings** on all XML metadata files — verify after every write
-- **`cb` prefix** on all new artifacts
+- **`ab` prefix** on all new artifacts
 - **XML element order** must be alphabetical for DataContract serialization
 - **EDT `i:type` attribute** required on root elements
-- Update labels in `AxLabelFile/LabelResources/en-US/CloudBeacon.en-US.label.txt` if needed
+- Update labels in `AxLabelFile/LabelResources/en-US/AltaBeacon.en-US.label.txt` if needed
 
 ### 2c. Update tests if needed
 
 Consult the test mapping table in CLAUDE.md:
-- If you changed `cbPLMProcessService` → check `cbPLMProcessServiceTest`
-- If you changed template classes → check `cbProductTemplateEngineTest`
+- If you changed `abPLMProcessService` → check `abPLMProcessServiceTest`
+- If you changed template classes → check `abProductTemplateEngineTest`
 - etc.
 
-Test classes are at `K:\AosService\PackagesLocalDirectory\CloudBeaconTests\CloudBeaconTests\AxClass\`.
+Test classes are at `K:\AosService\PackagesLocalDirectory\AltaBeaconTests\AltaBeaconTests\AxClass\`.
 
 ### 2d. Update VS project file if needed
 
 If new files were created, ask the user which `.rnrproj` to update. Known projects:
-- `C:\Users\Adminfc5989bec4\source\repos\cb_PIM\cb_PIM.rnrproj` (CloudBeacon model)
-- `C:\Users\Adminfc5989bec4\source\repos\cb_PIM\cb_PIM_Tests.rnrproj` (CloudBeaconTests model)
+- `C:\Users\Adminfc5989bec4\source\repos\ab_PIM\ab_PIM.rnrproj` (AltaBeacon model)
+- `C:\Users\Adminfc5989bec4\source\repos\ab_PIM\ab_PIM_Tests.rnrproj` (AltaBeaconTests model)
 
 ### 2e. Verify CRLF (inline gate)
 
 After all edits, verify CRLF on all modified/created XML files:
 ```bash
-powershell.exe -ExecutionPolicy Bypass -Command "Get-ChildItem -Recurse -Include '*.xml' -Path 'K:\AosService\PackagesLocalDirectory\CloudBeacon\CloudBeacon' | Where-Object { (Get-Content $_.FullName -Raw) -match '(?<!\r)\n' } | Select-Object FullName"
+powershell.exe -ExecutionPolicy Bypass -Command "Get-ChildItem -Recurse -Include '*.xml' -Path 'K:\AosService\PackagesLocalDirectory\AltaBeacon\AltaBeacon' | Where-Object { (Get-Content $_.FullName -Raw) -match '(?<!\r)\n' } | Select-Object FullName"
 ```
 
 If any files have LF-only line endings, fix them:
@@ -146,16 +146,16 @@ powershell.exe -ExecutionPolicy Bypass -Command "$file = 'PATH'; (Get-Content $f
 Run a local compile using `xppc.exe` to catch errors quickly before pushing to the pipeline:
 
 ```bash
-"K:/AosService/PackagesLocalDirectory/bin/xppc.exe" -metadata="K:/AosService/PackagesLocalDirectory" -compilermetadata="K:/AosService/PackagesLocalDirectory" -modelmodule=CloudBeacon -output="K:/AosService/PackagesLocalDirectory/CloudBeacon/bin" -log="K:/AosService/PackagesLocalDirectory/CloudBeacon/BuildLog.xml" -xmllog="K:/AosService/PackagesLocalDirectory/CloudBeacon/BuildLog.xml" 2>&1
+"K:/AosService/PackagesLocalDirectory/bin/xppc.exe" -metadata="K:/AosService/PackagesLocalDirectory" -compilermetadata="K:/AosService/PackagesLocalDirectory" -modelmodule=AltaBeacon -output="K:/AosService/PackagesLocalDirectory/AltaBeacon/bin" -log="K:/AosService/PackagesLocalDirectory/AltaBeacon/BuildLog.xml" -xmllog="K:/AosService/PackagesLocalDirectory/AltaBeacon/BuildLog.xml" 2>&1
 ```
 
 - On **success** (exit code 0, no errors in output): proceed to Gate 2
 - On **failure**: analyze the compiler errors, fix, and retry locally
 - **Max retries**: 3 attempts. After 3 local build failures → **Phase 5 (Escape Hatch)**
 
-If tests were changed, also build `CloudBeaconTests`:
+If tests were changed, also build `AltaBeaconTests`:
 ```bash
-"K:/AosService/PackagesLocalDirectory/bin/xppc.exe" -metadata="K:/AosService/PackagesLocalDirectory" -compilermetadata="K:/AosService/PackagesLocalDirectory" -modelmodule=CloudBeaconTests -output="K:/AosService/PackagesLocalDirectory/CloudBeaconTests/bin" -log="K:/AosService/PackagesLocalDirectory/CloudBeaconTests/BuildLog.xml" -xmllog="K:/AosService/PackagesLocalDirectory/CloudBeaconTests/BuildLog.xml" 2>&1
+"K:/AosService/PackagesLocalDirectory/bin/xppc.exe" -metadata="K:/AosService/PackagesLocalDirectory" -compilermetadata="K:/AosService/PackagesLocalDirectory" -modelmodule=AltaBeaconTests -output="K:/AosService/PackagesLocalDirectory/AltaBeaconTests/bin" -log="K:/AosService/PackagesLocalDirectory/AltaBeaconTests/BuildLog.xml" -xmllog="K:/AosService/PackagesLocalDirectory/AltaBeaconTests/BuildLog.xml" 2>&1
 ```
 
 ### Commit and push (after local build passes)
@@ -208,13 +208,13 @@ If the pipeline build fails 3 times → go to **Phase 5 (Escape Hatch)**.
 - Playwright test files
 
 ```bash
-cd "C:\Users\Adminfc5989bec4\source\repos\CloudBeacon-D365FO\CloudBeacon.PlaywrightTests"
+cd "C:\Users\Adminfc5989bec4\source\repos\AltaBeacon-D365FO\AltaBeacon.PlaywrightTests"
 dotnet test --filter Category=E2E
 ```
 
 Check if auth state is fresh (skip E2E with a note if stale):
 ```bash
-powershell.exe -ExecutionPolicy Bypass -Command "$f = 'C:\Users\Adminfc5989bec4\source\repos\CloudBeacon-D365FO\CloudBeacon.PlaywrightTests\.auth\storageState.json'; if (Test-Path $f) { $age = (Get-Date) - (Get-Item $f).LastWriteTime; if ($age.TotalHours -gt 12) { Write-Output 'STALE' } else { Write-Output 'FRESH' } } else { Write-Output 'MISSING' }"
+powershell.exe -ExecutionPolicy Bypass -Command "$f = 'C:\Users\Adminfc5989bec4\source\repos\AltaBeacon-D365FO\AltaBeacon.PlaywrightTests\.auth\storageState.json'; if (Test-Path $f) { $age = (Get-Date) - (Get-Item $f).LastWriteTime; if ($age.TotalHours -gt 12) { Write-Output 'STALE' } else { Write-Output 'FRESH' } } else { Write-Output 'MISSING' }"
 ```
 
 If STALE or MISSING: skip E2E tests, note this in the PR description.
@@ -229,7 +229,7 @@ If STALE or MISSING: skip E2E tests, note this in the PR description.
 
 ```bash
 az repos pr create \
-  --repository "Cloud Beacon Dev" \
+  --repository "AltaBeacon-D365FO" \
   --source-branch <branch-name> \
   --target-branch main \
   --title "<PR Title>" \
@@ -257,7 +257,7 @@ Fixes AB#<ID>: <work item title>
 <Note any test additions/modifications, or "No test changes needed">
 
 ---
-Generated by cb-agent (Claude Code)
+Generated by ab-agent (Claude Code)
 EOF
 )" \
   --work-items <ID> \
@@ -281,7 +281,7 @@ az boards work-item update \
   --id <ID> \
   --state Resolved \
   --assigned-to "<creator-email>" \
-  --discussion "cb-agent completed. PR created: <PR-URL>. Please review and merge." \
+  --discussion "ab-agent completed. PR created: <PR-URL>. Please review and merge." \
   --org https://dev.azure.com/cloudbeacondev \
   --output json
 ```
@@ -317,7 +317,7 @@ az boards work-item update \
   --id <ID> \
   --state New \
   --discussion "$(cat <<'EOF'
-## cb-agent Analysis
+## ab-agent Analysis
 
 **Status**: Could not complete automatically.
 
@@ -334,7 +334,7 @@ az boards work-item update \
 <List of file paths with line numbers>
 
 ---
-Generated by cb-agent (Claude Code)
+Generated by ab-agent (Claude Code)
 EOF
 )" \
   --org https://dev.azure.com/cloudbeacondev \
@@ -343,14 +343,14 @@ EOF
 
 ### 5c. Swap tags
 
-Remove `cb-agent` tag and add `cb-agent-failed`:
+Remove `ab-agent` tag and add `ab-agent-failed`:
 
 ```bash
 # Get current tags
 CURRENT_TAGS=$(az boards work-item show --id <ID> --org https://dev.azure.com/cloudbeacondev --query "fields.\"System.Tags\"" -o tsv)
 
-# Replace cb-agent with cb-agent-failed
-NEW_TAGS=$(echo "$CURRENT_TAGS" | sed 's/cb-agent/cb-agent-failed/g')
+# Replace ab-agent with ab-agent-failed
+NEW_TAGS=$(echo "$CURRENT_TAGS" | sed 's/ab-agent/ab-agent-failed/g')
 
 az boards work-item update \
   --id <ID> \
