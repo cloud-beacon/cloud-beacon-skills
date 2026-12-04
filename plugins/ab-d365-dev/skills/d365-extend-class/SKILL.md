@@ -39,8 +39,8 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 ```
 
 Examples:
-- `SalesFormLetter_cbExtension`
-- `InventMov_Transfer_cbExtension`
+- `SalesFormLetter_abExtension`
+- `InventMov_Transfer_abExtension`
 - `PurchLineType_myExtension`
 
 ## Chain of Command Template
@@ -48,14 +48,14 @@ Examples:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>SalesFormLetter_cbExtension</Name>
+	<Name>SalesFormLetter_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension class for SalesFormLetter using Chain of Command.
 /// </summary>
 [ExtensionOf(classStr(SalesFormLetter))]
-final class SalesFormLetter_cbExtension
+final class SalesFormLetter_abExtension
 {
 }
 ]]></Declaration>
@@ -66,23 +66,23 @@ final class SalesFormLetter_cbExtension
     public void run()
     {
         // Pre-execution logic
-        this.cbBeforeRun();
+        this.abBeforeRun();
 
         next run();
 
         // Post-execution logic
-        this.cbAfterRun();
+        this.abAfterRun();
     }
 
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbBeforeRun</Name>
+				<Name>abBeforeRun</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Custom logic executed before base run().
     /// </summary>
-    private void cbBeforeRun()
+    private void abBeforeRun()
     {
         // Custom pre-processing
     }
@@ -90,12 +90,12 @@ final class SalesFormLetter_cbExtension
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbAfterRun</Name>
+				<Name>abAfterRun</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Custom logic executed after base run().
     /// </summary>
-    private void cbAfterRun()
+    private void abAfterRun()
     {
         // Custom post-processing
     }
@@ -135,7 +135,7 @@ public boolean validate()
 
     if (ret)
     {
-        ret = this.cbCustomValidation();
+        ret = this.abCustomValidation();
     }
 
     return ret;
@@ -145,7 +145,7 @@ public boolean validate()
 public void doSomething(str _param1, int _param2)
 {
     // Can modify parameters before passing to base
-    str modifiedParam = this.cbProcessParam(_param1);
+    str modifiedParam = this.abProcessParam(_param1);
 
     next doSomething(modifiedParam, _param2);
 }
@@ -159,7 +159,7 @@ New methods don't use `next` - they're just regular methods:
 /// <summary>
 /// New custom method added by extension.
 /// </summary>
-public str cbGetCustomValue()
+public str abGetCustomValue()
 {
     // This is a completely new method
     return "Custom value";
@@ -177,12 +177,12 @@ public str cbGetCustomValue()
     public void insert()
     {
         // Pre-insert validation or field population
-        this.cbPopulateDefaultFields();
+        this.abPopulateDefaultFields();
 
         next insert();
 
         // Post-insert logging or related record creation
-        this.cbLogInsert();
+        this.abLogInsert();
     }
 
 ]]></Source>
@@ -198,7 +198,7 @@ public str cbGetCustomValue()
     public boolean validateWrite()
     {
         // Skip validation under certain conditions
-        if (this.cbShouldSkipValidation())
+        if (this.abShouldSkipValidation())
         {
             return true;
         }
@@ -207,7 +207,7 @@ public str cbGetCustomValue()
 
         if (ret)
         {
-            ret = this.cbAdditionalValidation();
+            ret = this.abAdditionalValidation();
         }
 
         return ret;
@@ -254,42 +254,42 @@ You cannot directly access private members. Use protected/public methods or crea
 
 ```xpp
 [ExtensionOf(classStr(SalesFormLetter))]
-final class SalesFormLetter_cbExtension
+final class SalesFormLetter_abExtension
 ```
 
 ### Table Extension (for table methods)
 
 ```xpp
 [ExtensionOf(tableStr(SalesTable))]
-final class SalesTable_cbExtension
+final class SalesTable_abExtension
 ```
 
 ### Form Extension
 
 ```xpp
 [ExtensionOf(formStr(SalesTable))]
-final class SalesTableForm_cbExtension
+final class SalesTableForm_abExtension
 ```
 
 ### Form Data Source Extension
 
 ```xpp
 [ExtensionOf(formDataSourceStr(SalesTable, SalesTable))]
-final class SalesTableFormDS_cbExtension
+final class SalesTableFormDS_abExtension
 ```
 
 ### Form Control Extension
 
 ```xpp
 [ExtensionOf(formControlStr(SalesTable, SalesId))]
-final class SalesTableSalesIdCtrl_cbExtension
+final class SalesTableSalesIdCtrl_abExtension
 ```
 
 ### Data Entity Extension
 
 ```xpp
 [ExtensionOf(dataEntityViewStr(SalesOrderEntity))]
-final class SalesOrderEntity_cbExtension
+final class SalesOrderEntity_abExtension
 ```
 
 ## Complete Extension Example
@@ -297,14 +297,14 @@ final class SalesOrderEntity_cbExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventMovement_cbExtension</Name>
+	<Name>InventMovement_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension class for InventMovement to add PLM integration.
 /// </summary>
 [ExtensionOf(classStr(InventMovement))]
-final class InventMovement_cbExtension
+final class InventMovement_abExtension
 {
 }
 ]]></Declaration>
@@ -320,7 +320,7 @@ final class InventMovement_cbExtension
 
         if (ret)
         {
-            ret = this.cbValidatePLMDimensions(_inventDim);
+            ret = this.abValidatePLMDimensions(_inventDim);
         }
 
         return ret;
@@ -329,19 +329,19 @@ final class InventMovement_cbExtension
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbValidatePLMDimensions</Name>
+				<Name>abValidatePLMDimensions</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Validates inventory dimensions against PLM requirements.
     /// </summary>
     /// <param name="_inventDim">The inventory dimensions to validate.</param>
     /// <returns>true if valid; otherwise, false.</returns>
-    private boolean cbValidatePLMDimensions(InventDim _inventDim)
+    private boolean abValidatePLMDimensions(InventDim _inventDim)
     {
         boolean ret = true;
 
         // Custom PLM validation logic
-        if (this.cbRequiresPLMValidation())
+        if (this.abRequiresPLMValidation())
         {
             // Validation implementation
         }
@@ -352,16 +352,16 @@ final class InventMovement_cbExtension
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbRequiresPLMValidation</Name>
+				<Name>abRequiresPLMValidation</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Determines if PLM validation is required.
     /// </summary>
     /// <returns>true if PLM validation is required; otherwise, false.</returns>
-    private boolean cbRequiresPLMValidation()
+    private boolean abRequiresPLMValidation()
     {
         // Check if PLM feature is enabled
-        return cbPLMIntegrationFeature::isEnabled();
+        return abPLMIntegrationFeature::isEnabled();
     }
 
 ]]></Source>
@@ -400,10 +400,10 @@ public static void SalesTable_onInserting(Common _sender, DataEventArgs _args)
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxClass\SalesFormLetter_cbExtension.xml">
+<Content Include="AxClass\SalesFormLetter_abExtension.xml">
   <SubType>Content</SubType>
-  <Name>SalesFormLetter_cbExtension</Name>
-  <Link>Classes\SalesFormLetter_cbExtension</Link>
+  <Name>SalesFormLetter_abExtension</Name>
+  <Link>Classes\SalesFormLetter_abExtension</Link>
 </Content>
 ```
 

@@ -28,7 +28,7 @@ Before writing, explore the codebase to understand:
 7. **Batch jobs**: Controllers, services, queries
 8. **Integration points**: Extensions to standard D365 tables/forms
 
-Use Grep and Glob to find all related artifacts with the module prefix (e.g., `cbSOV*`, `cbPLM*`).
+Use Grep and Glob to find all related artifacts with the module prefix (e.g., `abSOV*`, `abPLM*`).
 
 ### Step 2: Create Documentation Folder
 
@@ -315,7 +315,7 @@ If `.reference/README.md` exists, add entry for the new documentation folder.
 ```
 User: /d365-create-docs for the Order Validation module
 User: /d365-create-docs Pricing
-User: /d365-create-docs cbLicense
+User: /d365-create-docs abLicense
 ```
 
 ## Output
