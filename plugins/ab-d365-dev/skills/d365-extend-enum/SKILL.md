@@ -40,8 +40,8 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 ```
 
 Examples:
-- `SalesStatus.cbExtension`
-- `InventTransType.cbExtension`
+- `SalesStatus.abExtension`
+- `InventTransType.abExtension`
 - `ModuleInventPurchSales.myExtension`
 
 ## AxEnumExtension Template
@@ -49,15 +49,15 @@ Examples:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEnumExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>SalesStatus.cbExtension</Name>
+	<Name>SalesStatus.abExtension</Name>
 	<EnumValues>
 		<AxEnumValue>
-			<Name>cbPLMPending</Name>
+			<Name>abPLMPending</Name>
 			<Label>@AltaBeacon:PLMPending</Label>
 			<Value>100</Value>
 		</AxEnumValue>
 		<AxEnumValue>
-			<Name>cbPLMSynced</Name>
+			<Name>abPLMSynced</Name>
 			<Label>@AltaBeacon:PLMSynced</Label>
 			<Value>101</Value>
 		</AxEnumValue>
@@ -100,17 +100,17 @@ If the enum is NOT extensible, you cannot add values. Consider:
 ```xml
 <EnumValues>
 	<AxEnumValue>
-		<Name>cbStatusA</Name>
+		<Name>abStatusA</Name>
 		<Label>@AltaBeacon:StatusALabel</Label>
 		<Value>100</Value>
 	</AxEnumValue>
 	<AxEnumValue>
-		<Name>cbStatusB</Name>
+		<Name>abStatusB</Name>
 		<Label>@AltaBeacon:StatusBLabel</Label>
 		<Value>101</Value>
 	</AxEnumValue>
 	<AxEnumValue>
-		<Name>cbStatusC</Name>
+		<Name>abStatusC</Name>
 		<Label>@AltaBeacon:StatusCLabel</Label>
 		<Value>102</Value>
 	</AxEnumValue>
@@ -122,7 +122,7 @@ If the enum is NOT extensible, you cannot add values. Consider:
 ```xpp
 // Reference extended enum value like any other
 SalesTable salesTable;
-salesTable.SalesStatus = SalesStatus::cbPLMPending;
+salesTable.SalesStatus = SalesStatus::abPLMPending;
 
 // In switch statements
 switch (salesTable.SalesStatus)
@@ -133,18 +133,18 @@ switch (salesTable.SalesStatus)
     case SalesStatus::Backorder:
         // Handle Backorder
         break;
-    case SalesStatus::cbPLMPending:
+    case SalesStatus::abPLMPending:
         // Handle custom value
-        this.cbHandlePLMPending();
+        this.abHandlePLMPending();
         break;
-    case SalesStatus::cbPLMSynced:
+    case SalesStatus::abPLMSynced:
         // Handle custom value
-        this.cbHandlePLMSynced();
+        this.abHandlePLMSynced();
         break;
 }
 
 // In if statements
-if (salesTable.SalesStatus == SalesStatus::cbPLMPending)
+if (salesTable.SalesStatus == SalesStatus::abPLMPending)
 {
     // Handle PLM pending
 }
@@ -157,14 +157,14 @@ Since base code doesn't know about your extended values, you may need to handle 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>SalesTableType_cbExtension</Name>
+	<Name>SalesTableType_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension to handle custom SalesStatus values.
 /// </summary>
 [ExtensionOf(classStr(SalesTableType))]
-final class SalesTableType_cbExtension
+final class SalesTableType_abExtension
 {
 }
 ]]></Declaration>
@@ -177,7 +177,7 @@ final class SalesTableType_cbExtension
         SalesTable salesTable = this.salesTable();
 
         // Handle custom status values
-        if (salesTable.SalesStatus == SalesStatus::cbPLMPending)
+        if (salesTable.SalesStatus == SalesStatus::abPLMPending)
         {
             return false; // Block invoice while PLM sync pending
         }
@@ -208,10 +208,10 @@ final class SalesTableType_cbExtension
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxEnumExtension\SalesStatus.cbExtension.xml">
+<Content Include="AxEnumExtension\SalesStatus.abExtension.xml">
   <SubType>Content</SubType>
-  <Name>SalesStatus.cbExtension</Name>
-  <Link>Enum Extensions\SalesStatus.cbExtension</Link>
+  <Name>SalesStatus.abExtension</Name>
+  <Link>Enum Extensions\SalesStatus.abExtension</Link>
 </Content>
 ```
 

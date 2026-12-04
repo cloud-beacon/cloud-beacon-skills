@@ -39,8 +39,8 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 ```
 
 Examples:
-- `InventTable.cbExtension`
-- `SalesTable.cbExtension`
+- `InventTable.abExtension`
+- `SalesTable.abExtension`
 - `CustTable.myExtension`
 
 ## AxTableExtension Template
@@ -48,7 +48,7 @@ Examples:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxTableExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTable.cbExtension</Name>
+	<Name>InventTable.abExtension</Name>
 	<FieldGroups />
 	<Fields />
 	<Indexes />
@@ -65,19 +65,19 @@ Add fields inside the `<Fields>` element:
 ```xml
 <Fields>
 	<AxTableField xmlns="" i:type="AxTableFieldString">
-		<Name>cbCustomField</Name>
+		<Name>abCustomField</Name>
 		<ExtendedDataType>Description</ExtendedDataType>
-		<Label>@LabelFile:cbCustomFieldLabel</Label>
+		<Label>@LabelFile:abCustomFieldLabel</Label>
 	</AxTableField>
 	<AxTableField xmlns="" i:type="AxTableFieldEnum">
-		<Name>cbStatus</Name>
-		<EnumType>cbMyStatusEnum</EnumType>
-		<Label>@LabelFile:cbStatusLabel</Label>
+		<Name>abStatus</Name>
+		<EnumType>abMyStatusEnum</EnumType>
+		<Label>@LabelFile:abStatusLabel</Label>
 	</AxTableField>
 	<AxTableField xmlns="" i:type="AxTableFieldInt64">
-		<Name>cbRelatedRecId</Name>
+		<Name>abRelatedRecId</Name>
 		<ExtendedDataType>RefRecId</ExtendedDataType>
-		<Label>@LabelFile:cbRelatedRecIdLabel</Label>
+		<Label>@LabelFile:abRelatedRecIdLabel</Label>
 	</AxTableField>
 </Fields>
 ```
@@ -105,14 +105,14 @@ Extend or create field groups:
 ```xml
 <FieldGroups>
 	<AxTableFieldGroup>
-		<Name>cbCustomGroup</Name>
-		<Label>@LabelFile:cbCustomGroupLabel</Label>
+		<Name>abCustomGroup</Name>
+		<Label>@LabelFile:abCustomGroupLabel</Label>
 		<Fields>
 			<AxTableFieldGroupField>
-				<DataField>cbCustomField</DataField>
+				<DataField>abCustomField</DataField>
 			</AxTableFieldGroupField>
 			<AxTableFieldGroupField>
-				<DataField>cbStatus</DataField>
+				<DataField>abStatus</DataField>
 			</AxTableFieldGroupField>
 		</Fields>
 	</AxTableFieldGroup>
@@ -129,7 +129,7 @@ To add your fields to an existing field group (like `AutoLookup`), you need to u
 		<Name>AutoLookup</Name>
 		<Fields>
 			<AxTableFieldGroupField>
-				<DataField>cbCustomField</DataField>
+				<DataField>abCustomField</DataField>
 			</AxTableFieldGroupField>
 		</Fields>
 	</AxTableFieldGroup>
@@ -141,11 +141,11 @@ To add your fields to an existing field group (like `AutoLookup`), you need to u
 ```xml
 <Indexes>
 	<AxTableIndex>
-		<Name>cbCustomIdx</Name>
+		<Name>abCustomIdx</Name>
 		<AllowDuplicates>No</AllowDuplicates>
 		<Fields>
 			<AxTableIndexField>
-				<DataField>cbCustomField</DataField>
+				<DataField>abCustomField</DataField>
 			</AxTableIndexField>
 		</Fields>
 	</AxTableIndex>
@@ -157,12 +157,12 @@ To add your fields to an existing field group (like `AutoLookup`), you need to u
 ```xml
 <Relations>
 	<AxTableRelation>
-		<Name>cbRelatedTable</Name>
-		<RelatedTable>cbRelatedTable</RelatedTable>
+		<Name>abRelatedTable</Name>
+		<RelatedTable>abRelatedTable</RelatedTable>
 		<Constraints>
 			<AxTableRelationConstraint xmlns="" i:type="AxTableRelationConstraintField">
 				<Name>RecIdConstraint</Name>
-				<Field>cbRelatedRecId</Field>
+				<Field>abRelatedRecId</Field>
 				<RelatedField>RecId</RelatedField>
 			</AxTableRelationConstraint>
 		</Constraints>
@@ -177,14 +177,14 @@ Methods are NOT added in the table extension XML. Instead, create a separate **e
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTable_cbExtension</Name>
+	<Name>InventTable_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension class for InventTable.
 /// </summary>
 [ExtensionOf(tableStr(InventTable))]
-final class InventTable_cbExtension
+final class InventTable_abExtension
 {
 }
 ]]></Declaration>
@@ -199,9 +199,9 @@ final class InventTable_cbExtension
         if (ret)
         {
             // Custom validation
-            if (!this.cbCustomField)
+            if (!this.abCustomField)
             {
-                ret = checkFailed("@LabelFile:cbCustomFieldRequired");
+                ret = checkFailed("@LabelFile:abCustomFieldRequired");
             }
         }
 
@@ -211,15 +211,15 @@ final class InventTable_cbExtension
 ]]></Source>
 			</Method>
 			<Method>
-				<Name>cbCustomMethod</Name>
+				<Name>abCustomMethod</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Custom method added to the table.
     /// </summary>
     /// <returns>Calculated value.</returns>
-    public str cbCustomMethod()
+    public str abCustomMethod()
     {
-        return strFmt("%1 - %2", this.ItemId, this.cbCustomField);
+        return strFmt("%1 - %2", this.ItemId, this.abCustomField);
     }
 
 ]]></Source>
@@ -241,40 +241,40 @@ final class InventTable_cbExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxTableExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTable.cbExtension</Name>
+	<Name>InventTable.abExtension</Name>
 	<FieldGroups>
 		<AxTableFieldGroup>
-			<Name>cbPLMGroup</Name>
+			<Name>abPLMGroup</Name>
 			<Label>@AltaBeacon:PLMFields</Label>
 			<Fields>
 				<AxTableFieldGroupField>
-					<DataField>cbPLMStatus</DataField>
+					<DataField>abPLMStatus</DataField>
 				</AxTableFieldGroupField>
 				<AxTableFieldGroupField>
-					<DataField>cbLastSyncDateTime</DataField>
+					<DataField>abLastSyncDateTime</DataField>
 				</AxTableFieldGroupField>
 			</Fields>
 		</AxTableFieldGroup>
 	</FieldGroups>
 	<Fields>
 		<AxTableField xmlns="" i:type="AxTableFieldEnum">
-			<Name>cbPLMStatus</Name>
-			<EnumType>cbSyncStatus</EnumType>
+			<Name>abPLMStatus</Name>
+			<EnumType>abSyncStatus</EnumType>
 			<Label>@AltaBeacon:PLMStatus</Label>
 		</AxTableField>
 		<AxTableField xmlns="" i:type="AxTableFieldUtcDateTime">
-			<Name>cbLastSyncDateTime</Name>
+			<Name>abLastSyncDateTime</Name>
 			<ExtendedDataType>TransDateTime</ExtendedDataType>
 			<Label>@AltaBeacon:LastSyncDateTime</Label>
 		</AxTableField>
 	</Fields>
 	<Indexes>
 		<AxTableIndex>
-			<Name>cbPLMStatusIdx</Name>
+			<Name>abPLMStatusIdx</Name>
 			<AllowDuplicates>Yes</AllowDuplicates>
 			<Fields>
 				<AxTableIndexField>
-					<DataField>cbPLMStatus</DataField>
+					<DataField>abPLMStatus</DataField>
 				</AxTableIndexField>
 			</Fields>
 		</AxTableIndex>
@@ -290,20 +290,20 @@ final class InventTable_cbExtension
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxTableExtension\InventTable.cbExtension.xml">
+<Content Include="AxTableExtension\InventTable.abExtension.xml">
   <SubType>Content</SubType>
-  <Name>InventTable.cbExtension</Name>
-  <Link>Table Extensions\InventTable.cbExtension</Link>
+  <Name>InventTable.abExtension</Name>
+  <Link>Table Extensions\InventTable.abExtension</Link>
 </Content>
 ```
 
 If you also created a CoC extension class:
 
 ```xml
-<Content Include="AxClass\InventTable_cbExtension.xml">
+<Content Include="AxClass\InventTable_abExtension.xml">
   <SubType>Content</SubType>
-  <Name>InventTable_cbExtension</Name>
-  <Link>Classes\InventTable_cbExtension</Link>
+  <Name>InventTable_abExtension</Name>
+  <Link>Classes\InventTable_abExtension</Link>
 </Content>
 ```
 
@@ -315,13 +315,13 @@ InventTable inventTable;
 select firstonly inventTable where inventTable.ItemId == "ITEM001";
 
 // Access extension field
-cbSyncStatus status = inventTable.cbPLMStatus;
+abSyncStatus status = inventTable.abPLMStatus;
 
 // Update extension field
 ttsbegin;
 inventTable.selectForUpdate(true);
-inventTable.cbPLMStatus = cbSyncStatus::Complete;
-inventTable.cbLastSyncDateTime = DateTimeUtil::utcNow();
+inventTable.abPLMStatus = abSyncStatus::Complete;
+inventTable.abLastSyncDateTime = DateTimeUtil::utcNow();
 inventTable.update();
 ttscommit;
 ```

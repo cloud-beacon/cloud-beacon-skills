@@ -40,8 +40,8 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 ```
 
 Examples:
-- `Description.cbExtension`
-- `ItemId.cbExtension`
+- `Description.abExtension`
+- `ItemId.abExtension`
 - `CustAccount.myExtension`
 
 ## AxEdtExtension Template
@@ -49,7 +49,7 @@ Examples:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.cbExtension</Name>
+	<Name>Description.abExtension</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>Label</Name>
@@ -90,7 +90,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.cbExtension</Name>
+	<Name>Description.abExtension</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>StringSize</Name>
@@ -107,11 +107,11 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>ItemId.cbExtension</Name>
+	<Name>ItemId.abExtension</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>FormHelp</Name>
-			<Value>cbItemLookup</Value>
+			<Value>abItemLookup</Value>
 		</AxEdtExtensionPropertyModification>
 	</PropertyModifications>
 </AxEdtExtension>
@@ -122,11 +122,11 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>cbCustomId.cbExtension</Name>
+	<Name>abCustomId.abExtension</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>ReferenceTable</Name>
-			<Value>cbCustomTable</Value>
+			<Value>abCustomTable</Value>
 		</AxEdtExtensionPropertyModification>
 	</PropertyModifications>
 </AxEdtExtension>
@@ -137,7 +137,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.cbExtension</Name>
+	<Name>Description.abExtension</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>Label</Name>
@@ -180,7 +180,7 @@ Instead of extending, you can create a new EDT that extends the base:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdt xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="" i:type="AxEdtString">
-	<Name>cbEnhancedDescription</Name>
+	<Name>abEnhancedDescription</Name>
 	<Extends>Description</Extends>
 	<Label>@AltaBeacon:EnhancedDescription</Label>
 	<HelpText>@AltaBeacon:EnhancedDescriptionHelp</HelpText>
@@ -195,10 +195,10 @@ This creates a NEW EDT that inherits from Description but has custom properties.
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxEdtExtension\Description.cbExtension.xml">
+<Content Include="AxEdtExtension\Description.abExtension.xml">
   <SubType>Content</SubType>
-  <Name>Description.cbExtension</Name>
-  <Link>EDT Extensions\Description.cbExtension</Link>
+  <Name>Description.abExtension</Name>
+  <Link>EDT Extensions\Description.abExtension</Link>
 </Content>
 ```
 

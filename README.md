@@ -101,7 +101,7 @@ layout, common gotchas, workflow examples).
 
 Also in this plugin:
 
-- **Command `/ab-d365-dev:cb-agent`**: automated Azure DevOps work-item processor (creates
+- **Command `/ab-d365-dev:ab-agent`**: automated Azure DevOps work-item processor (creates
   branches, commits, opens PRs). Explicit invocation only, because it changes ADO state.
   Needs the `az` CLI signed in.
 - **Hook `d365-normalize-crlf`**: after every Write/Edit, normalizes D365 metadata XML
@@ -136,7 +136,7 @@ Also in this plugin:
 │   │   ├── skills/<name>/SKILL.md
 │   │   └── agents/proposal-writer.md
 │   ├── ab-marketing/       (skills/)
-│   ├── ab-d365-dev/        (skills/, commands/cb-agent.md, hooks/hooks.json + d365-normalize-crlf.ps1)
+│   ├── ab-d365-dev/        (skills/, commands/ab-agent.md, hooks/hooks.json + d365-normalize-crlf.ps1)
 │   ├── ab-code-review/     (skills/)
 │   └── ab-delivery-docs/   (skills/)
 ├── D365-NOTES.md                     # Cross-cutting D365 F&O knowledge
@@ -150,7 +150,7 @@ subfolders of `.claude/skills/`.
 
 - Claude Code CLI or VS Code extension
 - For D365 skills: D365 F&O development environment, PowerShell
-- For `/cb-agent`: Azure DevOps access and `az` CLI configured
+- For `/ab-agent`: Azure DevOps access and `az` CLI configured
 
 ## Customization
 

@@ -49,7 +49,7 @@ Create an EDT for the ID field that will use the number sequence:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdt xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="" i:type="AxEdtString">
-	<Name>cbTemplateId</Name>
+	<Name>abTemplateId</Name>
 	<Label>@AltaBeacon:TemplateIdLabel</Label>
 	<HelpText>@AltaBeacon:TemplateIdHelp</HelpText>
 	<StringSize>20</StringSize>
@@ -63,10 +63,10 @@ Add your module to the `NumberSequenceModule` enum:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEnumExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>NumberSequenceModule.cbExtension</Name>
+	<Name>NumberSequenceModule.abExtension</Name>
 	<EnumValues>
 		<AxEnumValue>
-			<Name>cbAltaBeacon</Name>
+			<Name>abAltaBeacon</Name>
 			<Label>@AltaBeacon:ModuleName</Label>
 			<Value>500</Value>
 		</AxEnumValue>
@@ -83,13 +83,13 @@ This class defines the number sequence and its properties:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>cbNumberSeqModuleAltaBeacon</Name>
+	<Name>abNumberSeqModuleAltaBeacon</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Number sequence reference definitions for AltaBeacon module.
 /// </summary>
-class cbNumberSeqModuleAltaBeacon extends NumberSeqApplicationModule
+class abNumberSeqModuleAltaBeacon extends NumberSeqApplicationModule
 {
 }
 ]]></Declaration>
@@ -105,7 +105,7 @@ class cbNumberSeqModuleAltaBeacon extends NumberSeqApplicationModule
         NumberSeqDatatype datatype = NumberSeqDatatype::construct();
 
         // Template ID number sequence
-        datatype.parmDatatypeId(extendedTypeNum(cbTemplateId));
+        datatype.parmDatatypeId(extendedTypeNum(abTemplateId));
         datatype.parmReferenceLabel(literalStr("@AltaBeacon:TemplateIdLabel"));
         datatype.parmReferenceHelp(literalStr("@AltaBeacon:TemplateIdNumSeqHelp"));
         datatype.parmWizardIsContinuous(false);
@@ -121,7 +121,7 @@ class cbNumberSeqModuleAltaBeacon extends NumberSeqApplicationModule
         // Example: Import Batch ID
         /*
         datatype = NumberSeqDatatype::construct();
-        datatype.parmDatatypeId(extendedTypeNum(cbImportBatchId));
+        datatype.parmDatatypeId(extendedTypeNum(abImportBatchId));
         datatype.parmReferenceLabel(literalStr("@AltaBeacon:ImportBatchIdLabel"));
         datatype.parmReferenceHelp(literalStr("@AltaBeacon:ImportBatchIdNumSeqHelp"));
         datatype.parmWizardIsContinuous(false);
@@ -142,7 +142,7 @@ class cbNumberSeqModuleAltaBeacon extends NumberSeqApplicationModule
     /// <returns>The NumberSequenceModule enum value.</returns>
     public NumberSeqModule numberSeqModule()
     {
-        return NumberSeqModule::cbAltaBeacon;
+        return NumberSeqModule::abAltaBeacon;
     }
 
 ]]></Source>
@@ -173,14 +173,14 @@ Extend `NumberSeqApplicationModule` to include your module:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>NumberSeqApplicationModule_cbExtension</Name>
+	<Name>NumberSeqApplicationModule_abExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension to register AltaBeacon number sequence module.
 /// </summary>
 [ExtensionOf(classStr(NumberSeqApplicationModule))]
-final class NumberSeqApplicationModule_cbExtension
+final class NumberSeqApplicationModule_abExtension
 {
 }
 ]]></Declaration>
@@ -192,8 +192,8 @@ final class NumberSeqApplicationModule_cbExtension
     public static void buildModulesMapSubscriber(Map _numberSeqModuleNamesMap)
     {
         NumberSeqApplicationModule::addModuleToMap(
-            classNum(cbNumberSeqModuleAltaBeacon),
-            NumberSeqModule::cbAltaBeacon,
+            classNum(abNumberSeqModuleAltaBeacon),
+            NumberSeqModule::abAltaBeacon,
             _numberSeqModuleNamesMap);
     }
 
@@ -213,21 +213,21 @@ Add fields to your parameters table to store the number sequence reference:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxTableExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>cbParameters.cbNumSeqExtension</Name>
+	<Name>abParameters.abNumSeqExtension</Name>
 	<FieldGroups>
 		<AxTableFieldGroup>
-			<Name>cbNumberSequences</Name>
+			<Name>abNumberSequences</Name>
 			<Label>@SYS21768</Label>
 			<Fields>
 				<AxTableFieldGroupField>
-					<DataField>cbTemplateIdNumSeq</DataField>
+					<DataField>abTemplateIdNumSeq</DataField>
 				</AxTableFieldGroupField>
 			</Fields>
 		</AxTableFieldGroup>
 	</FieldGroups>
 	<Fields>
 		<AxTableField xmlns="" i:type="AxTableFieldInt64">
-			<Name>cbTemplateIdNumSeq</Name>
+			<Name>abTemplateIdNumSeq</Name>
 			<ExtendedDataType>RefRecId</ExtendedDataType>
 			<Label>@AltaBeacon:TemplateIdLabel</Label>
 		</AxTableField>
@@ -236,12 +236,12 @@ Add fields to your parameters table to store the number sequence reference:
 	<PropertyModifications />
 	<Relations>
 		<AxTableRelation>
-			<Name>cbTemplateIdNumSeqTable</Name>
+			<Name>abTemplateIdNumSeqTable</Name>
 			<RelatedTable>NumberSequenceTable</RelatedTable>
 			<Constraints>
 				<AxTableRelationConstraint xmlns="" i:type="AxTableRelationConstraintField">
 					<Name>RecIdConstraint</Name>
-					<Field>cbTemplateIdNumSeq</Field>
+					<Field>abTemplateIdNumSeq</Field>
 					<RelatedField>RecId</RelatedField>
 				</AxTableRelationConstraint>
 			</Constraints>
@@ -257,14 +257,14 @@ Add a method to retrieve the number sequence reference:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>cbParameters_cbNumSeqExtension</Name>
+	<Name>abParameters_abNumSeqExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
-/// Extension for cbParameters to support number sequence references.
+/// Extension for abParameters to support number sequence references.
 /// </summary>
-[ExtensionOf(tableStr(cbParameters))]
-final class cbParameters_cbNumSeqExtension
+[ExtensionOf(tableStr(abParameters))]
+final class abParameters_abNumSeqExtension
 {
 }
 ]]></Declaration>
@@ -278,7 +278,7 @@ final class cbParameters_cbNumSeqExtension
     /// <returns>The number sequence reference.</returns>
     public static NumberSequenceReference numRefTemplateId()
     {
-        return NumberSeqReference::findReference(extendedTypeNum(cbTemplateId));
+        return NumberSeqReference::findReference(extendedTypeNum(abTemplateId));
     }
 
 ]]></Source>
@@ -295,14 +295,14 @@ Extend the parameters form to include number sequence configuration:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>cbParametersForm_cbNumSeqExtension</Name>
+	<Name>abParametersForm_abNumSeqExtension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
-/// Form extension to add number sequence tab to cbParameters form.
+/// Form extension to add number sequence tab to abParameters form.
 /// </summary>
-[ExtensionOf(formStr(cbParameters))]
-final class cbParametersForm_cbNumSeqExtension
+[ExtensionOf(formStr(abParameters))]
+final class abParametersForm_abNumSeqExtension
 {
 }
 ]]></Declaration>
@@ -336,13 +336,13 @@ Use the number sequence in your business logic:
 /// Generates a new template ID using the number sequence.
 /// </summary>
 /// <returns>The generated template ID.</returns>
-public static cbTemplateId generateTemplateId()
+public static abTemplateId generateTemplateId()
 {
     NumberSeq           numberSeq;
     NumberSequenceReference numRef;
-    cbTemplateId        newId;
+    abTemplateId        newId;
 
-    numRef = cbParameters::numRefTemplateId();
+    numRef = abParameters::numRefTemplateId();
 
     if (numRef)
     {
@@ -365,7 +365,7 @@ public void insert()
 {
     if (!this.TemplateId)
     {
-        this.TemplateId = cbTemplateHelper::generateTemplateId();
+        this.TemplateId = abTemplateHelper::generateTemplateId();
     }
 
     super();
@@ -415,45 +415,45 @@ Add to the ItemGroup:
 
 ```xml
 <!-- EDT -->
-<Content Include="AxEdt\cbTemplateId.xml">
+<Content Include="AxEdt\abTemplateId.xml">
   <SubType>Content</SubType>
-  <Name>cbTemplateId</Name>
-  <Link>Extended Data Types\cbTemplateId</Link>
+  <Name>abTemplateId</Name>
+  <Link>Extended Data Types\abTemplateId</Link>
 </Content>
 
 <!-- Enum Extension -->
-<Content Include="AxEnumExtension\NumberSequenceModule.cbExtension.xml">
+<Content Include="AxEnumExtension\NumberSequenceModule.abExtension.xml">
   <SubType>Content</SubType>
-  <Name>NumberSequenceModule.cbExtension</Name>
-  <Link>Enum Extensions\NumberSequenceModule.cbExtension</Link>
+  <Name>NumberSequenceModule.abExtension</Name>
+  <Link>Enum Extensions\NumberSequenceModule.abExtension</Link>
 </Content>
 
 <!-- Number Sequence Module Class -->
-<Content Include="AxClass\cbNumberSeqModuleAltaBeacon.xml">
+<Content Include="AxClass\abNumberSeqModuleAltaBeacon.xml">
   <SubType>Content</SubType>
-  <Name>cbNumberSeqModuleAltaBeacon</Name>
-  <Link>Classes\cbNumberSeqModuleAltaBeacon</Link>
+  <Name>abNumberSeqModuleAltaBeacon</Name>
+  <Link>Classes\abNumberSeqModuleAltaBeacon</Link>
 </Content>
 
 <!-- Registration Extension -->
-<Content Include="AxClass\NumberSeqApplicationModule_cbExtension.xml">
+<Content Include="AxClass\NumberSeqApplicationModule_abExtension.xml">
   <SubType>Content</SubType>
-  <Name>NumberSeqApplicationModule_cbExtension</Name>
-  <Link>Classes\NumberSeqApplicationModule_cbExtension</Link>
+  <Name>NumberSeqApplicationModule_abExtension</Name>
+  <Link>Classes\NumberSeqApplicationModule_abExtension</Link>
 </Content>
 
 <!-- Parameters Table Extension -->
-<Content Include="AxTableExtension\cbParameters.cbNumSeqExtension.xml">
+<Content Include="AxTableExtension\abParameters.abNumSeqExtension.xml">
   <SubType>Content</SubType>
-  <Name>cbParameters.cbNumSeqExtension</Name>
-  <Link>Table Extensions\cbParameters.cbNumSeqExtension</Link>
+  <Name>abParameters.abNumSeqExtension</Name>
+  <Link>Table Extensions\abParameters.abNumSeqExtension</Link>
 </Content>
 
 <!-- Parameters Table CoC -->
-<Content Include="AxClass\cbParameters_cbNumSeqExtension.xml">
+<Content Include="AxClass\abParameters_abNumSeqExtension.xml">
   <SubType>Content</SubType>
-  <Name>cbParameters_cbNumSeqExtension</Name>
-  <Link>Classes\cbParameters_cbNumSeqExtension</Link>
+  <Name>abParameters_abNumSeqExtension</Name>
+  <Link>Classes\abParameters_abNumSeqExtension</Link>
 </Content>
 ```
 
