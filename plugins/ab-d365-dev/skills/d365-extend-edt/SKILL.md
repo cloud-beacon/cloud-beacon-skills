@@ -7,7 +7,7 @@ description: Extend an existing D365 Finance & Operations EDT by modifying allow
 
 You are helping extend an existing Extended Data Type (EDT) in D365 Finance & Operations using EDT extensions. This modifies properties of a base EDT WITHOUT modifying the original.
 
-**Important:** This skill is for extending BASE objects (Microsoft or other ISV EDTs). To create a NEW EDT in your model, use `/d365-new-edt` instead.
+**Important:** This skill is for extending BASE objects (Microsoft or other ISV EDTs). To create a NEW EDT in your model, use the `d365-new-edt` skill instead.
 
 **Note:** EDT extensions have LIMITED capabilities compared to other extensions. You can only modify certain properties, not add new ones.
 
@@ -16,16 +16,19 @@ You are helping extend an existing Extended Data Type (EDT) in D365 Finance & Op
 Ask the user for:
 1. **Base EDT** to extend (e.g., `Description`, `ItemId`)
 2. **Properties to modify** (Label, HelpText, StringSize, FormHelp, etc.)
-3. **Extension naming:** Check CLAUDE.md for model prefix
+3. **Extension naming:** check the project instructions (`AGENTS.md` → Environment and Extension Policy) for the model name and prefix
 
-Refer to **CLAUDE.md** for:
+Look these up in the project instructions (`AGENTS.md` → Environment; older repos keep them in `CLAUDE.md`):
 - Model name and naming prefix
 - VS project file path
 - Label file ID
 
 ## Critical: File Encoding
 
-**All D365 XML files MUST use CRLF line endings.** After writing any XML file, normalize it:
+**All D365 XML files MUST be UTF-8 without a BOM, with CRLF line endings.** Many agent file-writing tools write LF, and Visual Studio and the D365 tooling can't read LF-only metadata. After writing or editing XML files:
+
+- If the repo has `tools/Test-D365Encoding.ps1`, run it on the files you wrote: `powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1 -Fix -Path <file or folder>`.
+- Otherwise normalize each file:
 
 ```powershell
 $content = [System.IO.File]::ReadAllText($filePath)
@@ -33,23 +36,41 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 [System.IO.File]::WriteAllText($filePath, $content, [System.Text.UTF8Encoding]::new($false))
 ```
 
+## Ground and verify (d365fo MCP tools)
+
+If the d365fo MCP tools are available in this session, use them as below. If they aren't, search the Microsoft metadata folder and the repo's `Metadata/` folder instead (the project instructions, `AGENTS.md` → Environment, give the paths). Either way, this skill writes the metadata files: don't use the MCP server's `generate_object` or `d365fo_file` tools for that.
+
+**Before writing:**
+- `get_object_info` on the base EDT: use the exact names it returns and properties rather than names from memory.
+- `extension_info` on the base EDT: if our model already extends it, add to that extension instead of creating a second one, and avoid names or values that clash with extensions in other models.
+
+**After writing (verify loop):**
+1. Run the encoding check on the files you wrote (above).
+2. `update_symbol_index` for the changed files, then `verify_d365fo_project` to confirm they're on disk and listed in the `.rnrproj`.
+3. `build_d365fo_project` for the model. Fix the errors and build again. Stop after 3 failed attempts on the same error and report it.
+4. `run_bp_check`, and fix new best-practice warnings in code we own.
+5. Once per work item, not after every file: deploy to the dev environment (first run `tools/Test-D365Version.ps1` if the repo has it, and stop on a mismatch), then run the relevant SysTest classes with `run_systest_class`.
+
+Without the MCP tools, build in Visual Studio and fix every error before you finish.
+
 ## Extension Naming Convention
 
+Use the project's naming rules (`AGENTS.md` → Extension Policy). If the project has none, name the extension after the base EDT and the model:
+
 ```
-<BaseEdtName>.<YourPrefix>Extension
+<BaseEdtName>.<ModelName>
 ```
 
-Examples:
-- `Description.abExtension`
-- `ItemId.abExtension`
-- `CustAccount.myExtension`
+Examples (model `AltaBeacon`):
+- `Description.AltaBeacon`
+- `ItemId.AltaBeacon`
 
 ## AxEdtExtension Template
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.abExtension</Name>
+	<Name>Description.AltaBeacon</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>Label</Name>
@@ -90,7 +111,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.abExtension</Name>
+	<Name>Description.AltaBeacon</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>StringSize</Name>
@@ -107,7 +128,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>ItemId.abExtension</Name>
+	<Name>ItemId.AltaBeacon</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>FormHelp</Name>
@@ -122,7 +143,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>abCustomId.abExtension</Name>
+	<Name>abCustomId.AltaBeacon</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>ReferenceTable</Name>
@@ -137,7 +158,7 @@ If you need to change these, create a NEW EDT instead.
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxEdtExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>Description.abExtension</Name>
+	<Name>Description.AltaBeacon</Name>
 	<PropertyModifications>
 		<AxEdtExtensionPropertyModification>
 			<Name>Label</Name>
@@ -195,10 +216,10 @@ This creates a NEW EDT that inherits from Description but has custom properties.
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxEdtExtension\Description.abExtension.xml">
+<Content Include="AxEdtExtension\Description.AltaBeacon.xml">
   <SubType>Content</SubType>
-  <Name>Description.abExtension</Name>
-  <Link>EDT Extensions\Description.abExtension</Link>
+  <Name>Description.AltaBeacon</Name>
+  <Link>EDT Extensions\Description.AltaBeacon</Link>
 </Content>
 ```
 
@@ -247,7 +268,7 @@ Reserve EDT extensions for cases where you truly need to change behavior across 
 - [ ] Add property modifications
 - [ ] Consider impact on all fields using this EDT
 - [ ] Add labels to label file
-- [ ] Normalize XML file to CRLF
+- [ ] Run the encoding check on every XML file written (`tools/Test-D365Encoding.ps1 -Fix`, or the snippet above)
 - [ ] Add to .rnrproj file
 - [ ] Sync database (if StringSize changed)
 - [ ] Test affected forms and reports

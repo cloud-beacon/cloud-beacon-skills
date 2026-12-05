@@ -2,8 +2,12 @@
 # Normalizes line endings to CRLF on D365 F&O metadata XML files immediately
 # after Claude writes or edits them. Silently no-ops for any non-D365 file.
 #
-# Wired up by .claude/settings.json.
+# Wired up by hooks/hooks.json in the ab-d365-dev plugin (Claude Code only).
 # Reads the Claude Code hook payload from stdin (JSON on a single line).
+#
+# A convenience, not the gate: other agent tools don't run Claude hooks, so the
+# D365 skills run the encoding check themselves, and project repos enforce it with
+# tools/Test-D365Encoding.ps1 (pre-commit hook and build pipeline).
 
 $ErrorActionPreference = 'Stop'
 

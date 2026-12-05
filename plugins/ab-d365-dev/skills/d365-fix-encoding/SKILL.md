@@ -1,228 +1,122 @@
 ---
 name: d365-fix-encoding
-description: Fix CRLF line endings on D365 Finance & Operations metadata XML files. Use whenever the user reports D365 / X++ XML files failing to open in Visual Studio, metadata parsing errors, files silently ignored by the D365 toolchain, or mentions LF / Unix line endings on AxTable / AxForm / AxClass / other D365 metadata. Also trigger when finalizing newly-written D365 XML files to normalize encoding.
+description: Check and fix the encoding of D365 Finance & Operations metadata files (CRLF line endings, UTF-8 without BOM). Use whenever the user reports D365 / X++ XML files failing to open in Visual Studio, metadata parsing errors, files silently ignored by the D365 toolchain, or LF / Unix line endings on AxTable / AxForm / AxClass / other D365 metadata or label files. Also use when finishing newly written D365 XML or label files, or when a pre-commit hook or pipeline step blocks on encoding.
 ---
 
-# D365 F&O: Fix File Encoding (CRLF)
+# D365 F&O: Fix File Encoding (CRLF, UTF-8 without BOM)
 
-You are helping fix file encoding issues in D365 Finance & Operations. This is a CRITICAL issue that causes files to become unreadable by Visual Studio and D365 tooling.
+You are helping fix file encoding in D365 Finance & Operations. Broken encoding makes files unreadable by Visual Studio and the D365 tooling.
 
-## The Problem
+## The rule
 
-**All D365 F&O metadata XML files MUST use CRLF line endings** (Windows `\r\n`).
+**Every D365 F&O metadata file must be UTF-8 without a byte-order mark, with CRLF line endings (`\r\n`).** That covers every `Ax<Type>\<name>.xml` file (AxClass, AxTable, AxForm, AxEnum, AxEdt, AxDataEntityView, menu items, menus, security objects, AxLabelFile, AxQuery, AxView, AxTile, AxResource and their `…Extension` folders) and the label files in `AxLabelFile\LabelResources\<lang>\*.label.txt`.
 
-Files with LF-only line endings (Unix-style `\n`) will:
-- Fail to open correctly in Visual Studio
-- Cause metadata parsing errors
-- Result in "file not found" or corruption errors during build
-- Be silently ignored by the D365 toolchain
+Files with LF-only line endings:
+- fail to open correctly in Visual Studio
+- cause metadata parsing errors
+- give "file not found" or corruption errors during the build
+- are silently ignored by the D365 toolchain
 
-This commonly happens when:
-- AI coding assistants write files (Claude Code's Write tool uses LF by default)
-- Files are transferred from Unix/Mac systems
-- Git's autocrlf setting converts line endings
-- Editors are configured for Unix line endings
+It usually happens because:
+- an AI agent's file-writing tool wrote LF (many do by default)
+- files came from a Unix or Mac system
+- git line-ending settings converted them
+- an editor is set to Unix line endings
 
-## Quick Fix: Single File
+## Step 1: use the repo's script if it has one
+
+Look for `tools/Test-D365Encoding.ps1` in the repo (Alta Beacon repos have it). It checks every metadata XML and label file and reports the failures; `-Fix` repairs them.
 
 ```powershell
-$filePath = "K:\AosService\PackagesLocalDirectory\MyPackage\MyModel\AxClass\MyClass.xml"
+# Check the whole Metadata folder (the default)
+powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1
+
+# Fix specific files or a folder
+powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1 -Fix -Path <file or folder> [<file or folder> ...]
+
+# Check only what is staged for commit (what the pre-commit hook runs)
+powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1 -Staged
+```
+
+It exits 1 when a file fails. Files that aren't valid UTF-8 (for example UTF-16) can't be fixed automatically; it reports them, and they need converting by hand.
+
+If the repo has the script, also check that its git hook is on: `git config core.hooksPath` should print `tools/git-hooks`. If it doesn't, tell the user the hook is off and how to turn it on (`git config core.hooksPath tools/git-hooks`).
+
+## Step 2: if the repo has no script, fix the files directly
+
+Get the model folder from the project instructions (`AGENTS.md` → Environment; older repos keep it in `CLAUDE.md`).
+
+**One file:**
+
+```powershell
+$filePath = "<model folder>\AxClass\MyClass.xml"
 $content = [System.IO.File]::ReadAllText($filePath)
 $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 [System.IO.File]::WriteAllText($filePath, $content, [System.Text.UTF8Encoding]::new($false))
 ```
 
-**How it works:**
-1. First replaces all CRLF with LF (normalizes mixed endings)
-2. Then replaces all LF with CRLF (ensures Windows endings)
-3. Writes with UTF-8 encoding without BOM
+This turns every line ending into LF first (so mixed endings are handled) and then into CRLF, and writes UTF-8 without a BOM. `ReadAllText` drops a UTF-8 BOM on reading, so the rewrite also removes it.
 
-## Quick Fix: Entire Model/Folder
+**A whole model folder:**
 
 ```powershell
-$modelPath = "K:\AosService\PackagesLocalDirectory\MyPackage\MyModel"
-
-Get-ChildItem -Path $modelPath -Recurse -Include "*.xml","*.label.txt" | ForEach-Object {
-    $content = [System.IO.File]::ReadAllText($_.FullName)
-    $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
-    [System.IO.File]::WriteAllText($_.FullName, $content, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "Fixed: $($_.FullName)"
-}
-```
-
-## Reusable PowerShell Script
-
-Create a file `fix-crlf.ps1`:
-
-```powershell
-param(
-    [Parameter(Mandatory=$true)]
-    [string]$Path,
-
-    [switch]$Recurse,
-
-    [string[]]$Include = @("*.xml", "*.label.txt")
-)
-
-function Fix-LineEndings {
-    param([string]$FilePath)
-
-    $content = [System.IO.File]::ReadAllText($FilePath)
-    $originalLength = $content.Length
-
-    # Normalize to LF first, then convert to CRLF
-    $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
-
-    if ($content.Length -ne $originalLength) {
-        [System.IO.File]::WriteAllText($FilePath, $content, [System.Text.UTF8Encoding]::new($false))
-        Write-Host "Fixed: $FilePath" -ForegroundColor Green
-        return $true
-    } else {
-        Write-Host "OK: $FilePath" -ForegroundColor Gray
-        return $false
+$modelPath = "<model folder>"
+Get-ChildItem -Path $modelPath -Recurse -Include "*.xml", "*.label.txt" |
+    Where-Object { $_.FullName -match '[\\/]Ax[A-Z][A-Za-z]+[\\/]' } |
+    ForEach-Object {
+        $content = [System.IO.File]::ReadAllText($_.FullName)
+        $fixed = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
+        if ($fixed -ne $content) {
+            [System.IO.File]::WriteAllText($_.FullName, $fixed, [System.Text.UTF8Encoding]::new($false))
+            Write-Host "Fixed: $($_.FullName)"
+        }
     }
-}
-
-$files = if ($Recurse) {
-    Get-ChildItem -Path $Path -Recurse -Include $Include
-} else {
-    Get-ChildItem -Path $Path -Include $Include
-}
-
-$fixedCount = 0
-$totalCount = 0
-
-foreach ($file in $files) {
-    $totalCount++
-    if (Fix-LineEndings -FilePath $file.FullName) {
-        $fixedCount++
-    }
-}
-
-Write-Host "`nSummary: Fixed $fixedCount of $totalCount files" -ForegroundColor Cyan
 ```
 
-**Usage:**
+**Check without fixing:**
 
 ```powershell
-# Single file
-powershell.exe -ExecutionPolicy Bypass -File fix-crlf.ps1 -Path ".\AxClass\MyClass.xml"
-
-# Single folder (non-recursive)
-powershell.exe -ExecutionPolicy Bypass -File fix-crlf.ps1 -Path ".\AxClass"
-
-# Entire model (recursive)
-powershell.exe -ExecutionPolicy Bypass -File fix-crlf.ps1 -Path "K:\AosService\PackagesLocalDirectory\MyPackage\MyModel" -Recurse
-
-# Custom file types
-powershell.exe -ExecutionPolicy Bypass -File fix-crlf.ps1 -Path ".\AxLabelFile" -Recurse -Include "*.txt"
-```
-
-## Check File Encoding Without Fixing
-
-To inspect files without modifying them:
-
-```powershell
-$modelPath = "K:\AosService\PackagesLocalDirectory\MyPackage\MyModel"
-
-Get-ChildItem -Path $modelPath -Recurse -Include "*.xml" | ForEach-Object {
-    $content = [System.IO.File]::ReadAllText($_.FullName)
-    $hasCRLF = $content.Contains("`r`n")
-    $hasLFOnly = $content.Contains("`n") -and -not $hasCRLF
-
-    if ($hasLFOnly) {
-        Write-Host "BAD (LF): $($_.FullName)" -ForegroundColor Red
-    } elseif ($hasCRLF) {
-        Write-Host "OK (CRLF): $($_.FullName)" -ForegroundColor Green
-    } else {
-        Write-Host "NO NEWLINES: $($_.FullName)" -ForegroundColor Yellow
-    }
+Get-ChildItem -Path "<model folder>" -Recurse -Include "*.xml", "*.label.txt" | ForEach-Object {
+    $bytes = [System.IO.File]::ReadAllBytes($_.FullName)
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+    $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+    $lfOnly = [regex]::IsMatch($text, '(?<!\r)\n')
+    if ($bom -or $lfOnly) { Write-Host "BAD ($(if ($bom) {'BOM '})$(if ($lfOnly) {'LF'})): $($_.FullName)" }
 }
 ```
 
-## Files That Need CRLF
+## Preventing the problem
 
-All D365 metadata files require CRLF:
+- **After writing or editing metadata files, run the check** (step 1 or 2) on the files you wrote. Don't rely on an agent-specific hook to do it: some agent tools have one, others don't.
+- **Git:** a `.gitattributes` in the repo keeps checkouts right on every machine:
 
-| Folder | File Types |
-|--------|------------|
-| `AxClass\` | `*.xml` |
-| `AxTable\` | `*.xml` |
-| `AxForm\` | `*.xml` |
-| `AxEnum\` | `*.xml` |
-| `AxEdt\` | `*.xml` |
-| `AxDataEntityView\` | `*.xml` |
-| `AxMenuItemDisplay\` | `*.xml` |
-| `AxMenuItemAction\` | `*.xml` |
-| `AxMenu\` | `*.xml` |
-| `AxMenuExtension\` | `*.xml` |
-| `AxSecurityPrivilege\` | `*.xml` |
-| `AxSecurityDuty\` | `*.xml` |
-| `AxSecurityRole\` | `*.xml` |
-| `AxLabelFile\` | `*.xml` |
-| `AxLabelFile\LabelResources\` | `*.label.txt` |
-| `AxQuery\` | `*.xml` |
-| `AxView\` | `*.xml` |
-| `AxTile\` | `*.xml` |
-| `AxResource\` | `*.xml` |
+  ```
+  Metadata/**/*.xml text eol=crlf
+  Metadata/**/*.label.txt text eol=crlf
+  ```
 
-## Preventing the Problem
+  This only fixes checkouts. A file written with LF and committed straight away is caught by the pre-commit hook or the pipeline step, not by `.gitattributes`.
 
-### After Using AI Tools
+## Symptoms of encoding problems
 
-Always run CRLF normalization after Claude Code (or other AI tools) writes or edits XML files:
+1. "Could not find file" errors when the file clearly exists
+2. "Root element is missing" XML errors
+3. Files appear empty or corrupted in Visual Studio
+4. Build errors pointing at specific XML files
+5. Metadata not recognized (forms or tables not found)
+6. Feature Management class not appearing (MEF discovery fails)
+7. Labels showing as raw `@LabelFile:key` after a build
 
-```powershell
-# After creating/editing files in MyModel
-Get-ChildItem -Path "K:\AosService\PackagesLocalDirectory\MyPackage\MyModel" -Recurse -Include "*.xml","*.label.txt" | ForEach-Object {
-    $c = [System.IO.File]::ReadAllText($_.FullName)
-    $c = $c.Replace("`r`n", "`n").Replace("`n", "`r`n")
-    [System.IO.File]::WriteAllText($_.FullName, $c, [System.Text.UTF8Encoding]::new($false))
-}
-```
+## Recovery after building with broken files
 
-### Git Configuration
+1. Fix the files (step 1 or 2).
+2. Optionally delete the model's `XppMetadata` folder (compiled output, regenerated by the build; never restore source from it).
+3. Do a full rebuild of the model, not an incremental one.
+4. Deploy to the environment (UDE), or restart IIS (`iisreset`) on a classic dev VM.
 
-If using Git, configure it to preserve CRLF:
+## Checklist
 
-```bash
-# Repository-level .gitattributes
-*.xml text eol=crlf
-*.label.txt text eol=crlf
-```
-
-Or global setting (not recommended for cross-platform teams):
-```bash
-git config --global core.autocrlf false
-```
-
-## Symptoms of CRLF Issues
-
-If you see these problems, check line endings:
-
-1. **"Could not find file" errors** when file clearly exists
-2. **"Root element is missing" XML errors**
-3. **Files appear empty or corrupted in Visual Studio**
-4. **Build errors referencing specific XML files**
-5. **Metadata not recognized** (forms, tables not found)
-6. **Feature Management class not appearing** (MEF discovery fails)
-
-## Recovery Steps
-
-If you've already built with broken files:
-
-1. **Fix line endings** using scripts above
-2. **Clean XppMetadata folder** (optional but recommended):
-   ```powershell
-   Remove-Item "K:\AosService\PackagesLocalDirectory\MyPackage\XppMetadata" -Recurse -Force
-   ```
-3. **Rebuild** the model in Visual Studio (full rebuild, not incremental)
-4. **Restart IIS** (`iisreset`)
-
-## Checklist After Creating Files
-
-- [ ] Run CRLF normalization on all new/edited XML files
-- [ ] Run CRLF normalization on label.txt files
-- [ ] Verify files open correctly in Visual Studio
-- [ ] Build succeeds without metadata errors
-- [ ] Forms/tables/classes appear in AOT explorer
+- [ ] Every new or edited XML and label file passes the check
+- [ ] The git hook is on, if the repo has one
+- [ ] Files open correctly in Visual Studio
+- [ ] The build succeeds without metadata errors

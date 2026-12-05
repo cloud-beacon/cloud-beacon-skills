@@ -98,14 +98,20 @@ layout, common gotchas, workflow examples).
 | `d365-extend-edt` | "change a property on a base EDT" |
 | `d365-security` | "set up security for X", Role → Duty → Privilege → Entry Point |
 | `d365-fix-encoding` | "files won't open in VS" / CRLF normalization / D365 metadata encoding |
+| `ab-agent` | "run ab-agent": works the Azure DevOps items tagged `ab-agent` in AltaBeacon-D365FO, one branch and PR each. Runs only when asked for by name, because it changes ADO state. Needs the `az` CLI signed in. |
 
-Also in this plugin:
+The D365 skills read project facts (model, prefix, VS project, label file, environment)
+from the project's `AGENTS.md` (see [D365 project instructions](#d365-project-instructions)).
+When the d365fo MCP server is available they use it to look up standard objects before
+writing and to build, check and test afterwards; without it they search the metadata
+folders instead. They always write the metadata files themselves.
 
-- **Command `/ab-d365-dev:ab-agent`**: automated Azure DevOps work-item processor (creates
-  branches, commits, opens PRs). Explicit invocation only, because it changes ADO state.
-  Needs the `az` CLI signed in.
+Also in this plugin, for Claude Code only:
+
 - **Hook `d365-normalize-crlf`**: after every Write/Edit, normalizes D365 metadata XML
   (`Ax<Type>\*.xml`) to CRLF. It does nothing for any other file, so it's safe to leave on.
+  It's a convenience: the skills still run the encoding check themselves, so other agent
+  tools get the same result.
 
 ### ab-code-review: X++ review and TFVC
 
@@ -136,9 +142,10 @@ Also in this plugin:
 │   │   ├── skills/<name>/SKILL.md
 │   │   └── agents/proposal-writer.md
 │   ├── ab-marketing/       (skills/)
-│   ├── ab-d365-dev/        (skills/, commands/ab-agent.md, hooks/hooks.json + d365-normalize-crlf.ps1)
+│   ├── ab-d365-dev/        (skills/, hooks/hooks.json + d365-normalize-crlf.ps1)
 │   ├── ab-code-review/     (skills/)
 │   └── ab-delivery-docs/   (skills/)
+├── scripts/Sync-AgentSkills.ps1      # Installs skills for other agent tools (Codex)
 ├── D365-NOTES.md                     # Cross-cutting D365 F&O knowledge
 └── CONTRIBUTING.md                   # How to author skills, commands, hooks and plugins
 ```
@@ -150,7 +157,7 @@ subfolders of `.claude/skills/`.
 
 - Claude Code CLI or VS Code extension
 - For D365 skills: D365 F&O development environment, PowerShell
-- For `/ab-agent`: Azure DevOps access and `az` CLI configured
+- For `ab-agent`: Azure DevOps access and `az` CLI configured
 
 ## Customization
 
@@ -160,21 +167,45 @@ Skills live at `plugins/<plugin>/skills/<name>/SKILL.md` with YAML frontmatter (
 - Modify templates inside each skill to match your naming conventions
 - Add new skills or commands to the plugin they belong to (or a new plugin, listed in `.claude-plugin/marketplace.json`)
 
-### D365 Model Context
+### D365 project instructions
 
-D365 skills reference a `Model Context` section from CLAUDE.md. Ensure your project's CLAUDE.md includes:
+The D365 skills look up project facts in the project's `AGENTS.md`, which every agent tool
+reads (Claude Code through a `CLAUDE.md` containing `@AGENTS.md`). Give it an `Environment`
+section and an `Extension Policy` section. `AltaBeacon-D365FO`
+(`Metadata/AltaBeacon/AltaBeacon/AGENTS.md`) is the reference; the minimum is:
 
 ```markdown
-## Model Context
+## Environment
 
-| Property | Value |
-|----------|-------|
-| **Model Name** | YourModel |
-| **Package Path** | `K:\AosService\PackagesLocalDirectory\YourModel\YourModel` |
-| **Naming Prefix** | `ym` |
-| **VS Project** | `C:\path\to\your.rnrproj` |
-| **Label File ID** | `YourModel` |
+| Setting | Value |
+|---------|-------|
+| **Model name** | YourModel |
+| **Naming prefix** | `ym` |
+| **Label file ID** | `YourModel` |
+| **Package path** | `Metadata\YourModel\YourModel` in this repo |
+| **VS projects** | `Projects\YourModel.rnrproj` |
+| **Dev environment** | F&O and Dataverse URLs of the dev environment |
 ```
+
+Older projects keep a `Model Context` table in `CLAUDE.md`; the skills still find it there.
+The skills also use `tools/Test-D365Encoding.ps1` and `tools/Test-D365Version.ps1` when the
+repo has them.
+
+## Other agent tools (Codex)
+
+The skills use the open Agent Skills format (`SKILL.md` with `name` and `description`), so
+other agent tools can load them too. For Codex, copy them into its user skills folder
+(`~/.agents/skills`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/Sync-AgentSkills.ps1            # ab-d365-dev, ab-code-review, ab-delivery-docs
+powershell -ExecutionPolicy Bypass -File scripts/Sync-AgentSkills.ps1 -WhatIf    # show what it would do
+```
+
+Run it again after `git pull` to update the copies. It only touches folders it created
+(listed in `~/.agents/skills/.cloud-beacon-skills.json`), so your own skills are safe.
+`-Remove` deletes everything it installed. Claude Code users don't need it: install the
+plugins as above.
 
 ## Contributing
 

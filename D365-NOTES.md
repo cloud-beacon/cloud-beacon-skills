@@ -68,19 +68,19 @@ These are auto-triggering skills, not slash commands. Describe what you're tryin
 
 ### New vs Extend
 
-- **`/d365-new-*` skills:** Create NEW objects in YOUR model
-- **`/d365-extend-*` skills:** Extend BASE objects (Microsoft/ISV) via extensions
+- **`d365-new-*` skills:** Create NEW objects in YOUR model
+- **`d365-extend-*` skills:** Extend BASE objects (Microsoft/ISV) via extensions
 
 **Never overlay base objects.** Always use extensions when modifying standard D365 functionality.
 
 ### File Encoding (CRLF)
 
-**All D365 XML files MUST use CRLF line endings** (Windows `\r\n`). Files with LF-only endings will:
+**All D365 XML and label files MUST be UTF-8 without BOM, with CRLF line endings** (Windows `\r\n`). Files with LF-only endings will:
 - Fail to open in Visual Studio
 - Cause "file not found" or metadata errors during build
 - Be silently ignored by D365 toolchain
 
-Claude Code's Write tool uses LF by default. **Always run CRLF normalization after creating files:**
+Many agent file-writing tools write LF. **Always run the encoding check after creating files.** If the repo has `tools/Test-D365Encoding.ps1` (Alta Beacon repos do), use it: `powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1 -Fix -Path <files>`. Otherwise:
 
 ```powershell
 Get-ChildItem -Path ".\AxClass",".\AxTable",".\AxForm" -Recurse -Filter "*.xml" | ForEach-Object {
@@ -166,12 +166,12 @@ myLabelKey=The display text
 
 - **Windows Server** with Visual Studio
 - **D365 F&O** development environment
-- **PowerShell** for scripting (Python/Node.js typically not available)
+- **PowerShell** for scripting
 - Build via Visual Studio or `xppc.exe`/MSBuild
 
 ## Extending These Skills
 
-These skills are markdown files that Claude Code loads as context. You can:
+These skills are markdown files in the open Agent Skills format, which Claude Code, Codex and other agent tools load as context. You can:
 
 1. **Customize templates** to match your naming conventions
 2. **Add company-specific patterns** (prefixes, label file IDs)
@@ -183,7 +183,7 @@ These skills are markdown files that Claude Code loads as context. You can:
 ### Skill Not Loading
 - Verify the `ab-d365-dev` plugin is installed and enabled (`/plugin`), and that `SKILL.md` is at `plugins/<plugin>/skills/<name>/SKILL.md`
 - Confirm the YAML frontmatter has `name` and `description` fields
-- Restart Claude Code if recently installed
+- Restart the agent tool if recently installed (for Codex, run `scripts/Sync-AgentSkills.ps1` first)
 - If a skill should be firing but isn't, describe your intent more concretely — skills match on description keywords
 
 ### Build Errors After Creating Files

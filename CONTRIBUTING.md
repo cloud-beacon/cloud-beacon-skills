@@ -12,6 +12,17 @@ This repo holds two kinds of Claude Code extensions plus shared hooks. Pick the 
 
 **Skills are the default.** Reach for a command only when explicit invocation is a feature (ADO writes, destructive ops). Reach for a hook only when "Claude should remember to do X" is fragile and "the harness always does X" is the actual requirement.
 
+## Write for any agent tool
+
+The skills are shared with other agent tools (Codex reads them through `scripts/Sync-AgentSkills.ps1`). Commands and hooks are Claude Code only, so:
+
+- **Need explicit invocation?** Prefer a skill that only runs when asked for by name over a command: add `disable-model-invocation: true` to its frontmatter (Claude Code) and an `agents/openai.yaml` with `policy: { allow_implicit_invocation: false }` in the skill folder (Codex). See `ab-agent`.
+- **Something must always happen?** Put the rule in a plain script the skill calls (and, in the project repo, a git hook and a pipeline step). A Claude hook may add convenience, but it can't be the only gate. Example: the CRLF hook is backed by the encoding step in every D365 skill and by `tools/Test-D365Encoding.ps1` in the project repo.
+- **Refer to the project instructions as `AGENTS.md`**, not `CLAUDE.md`, and name skills as skills ("use the `d365-new-class` skill"), not slash commands.
+- **No machine paths in skills** (`K:\…`, `C:\Users\…`). Read them from the project's `AGENTS.md` → Environment.
+- **No tool names from one harness** ("the Write tool", "Grep", "TodoWrite"). Say what to do: "search the repo", "write the file".
+- **MCP steps are conditional:** "If the d365fo MCP tools are available, call …; otherwise search the metadata folder." A skill must still work without the server.
+
 ## Writing a SKILL.md
 
 ```yaml
