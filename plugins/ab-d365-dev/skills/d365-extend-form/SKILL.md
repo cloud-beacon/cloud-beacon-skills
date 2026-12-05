@@ -7,7 +7,7 @@ description: Extend an existing D365 Finance & Operations form via a form extens
 
 You are helping extend an existing form in D365 Finance & Operations using form extensions. This adds controls, data sources, or methods to a base form WITHOUT modifying the original.
 
-**Important:** This skill is for extending BASE objects (Microsoft or other ISV forms). To create a NEW form in your model, use `/d365-new-form` instead.
+**Important:** This skill is for extending BASE objects (Microsoft or other ISV forms). To create a NEW form in your model, use the `d365-new-form` skill instead.
 
 ## Gather Requirements
 
@@ -15,16 +15,19 @@ Ask the user for:
 1. **Base form** to extend (e.g., `InventTable`, `SalesTable`, `CustTable`)
 2. **What to add:** Controls, data sources, and/or methods
 3. **For controls:** Type, data binding, placement location
-4. **Extension naming:** Check CLAUDE.md for model prefix
+4. **Extension naming:** check the project instructions (`AGENTS.md` → Environment and Extension Policy) for the model name and prefix
 
-Refer to **CLAUDE.md** for:
+Look these up in the project instructions (`AGENTS.md` → Environment; older repos keep them in `CLAUDE.md`):
 - Model name and naming prefix
 - VS project file path
 - Label file ID
 
 ## Critical: File Encoding
 
-**All D365 XML files MUST use CRLF line endings.** After writing any XML file, normalize it:
+**All D365 XML files MUST be UTF-8 without a BOM, with CRLF line endings.** Many agent file-writing tools write LF, and Visual Studio and the D365 tooling can't read LF-only metadata. After writing or editing XML files:
+
+- If the repo has `tools/Test-D365Encoding.ps1`, run it on the files you wrote: `powershell -ExecutionPolicy Bypass -File tools/Test-D365Encoding.ps1 -Fix -Path <file or folder>`.
+- Otherwise normalize each file:
 
 ```powershell
 $content = [System.IO.File]::ReadAllText($filePath)
@@ -32,16 +35,36 @@ $content = $content.Replace("`r`n", "`n").Replace("`n", "`r`n")
 [System.IO.File]::WriteAllText($filePath, $content, [System.Text.UTF8Encoding]::new($false))
 ```
 
+## Ground and verify (d365fo MCP tools)
+
+If the d365fo MCP tools are available in this session, use them as below. If they aren't, search the Microsoft metadata folder and the repo's `Metadata/` folder instead (the project instructions, `AGENTS.md` → Environment, give the paths). Either way, this skill writes the metadata files: don't use the MCP server's `generate_object` or `d365fo_file` tools for that.
+
+**Before writing:**
+- `get_object_info` on the base form: use the exact names it returns (data sources, controls and their parents) rather than names from memory.
+- `extension_info` on the base form: if our model already extends it, add to that extension instead of creating a second one, and avoid names or values that clash with extensions in other models.
+
+**After writing (verify loop):**
+1. Run the encoding check on the files you wrote (above).
+2. `update_symbol_index` for the changed files, then `verify_d365fo_project` to confirm they're on disk and listed in the `.rnrproj`.
+3. `build_d365fo_project` for the model. Fix the errors and build again. Stop after 3 failed attempts on the same error and report it.
+4. `run_bp_check`, and fix new best-practice warnings in code we own.
+5. Once per work item, not after every file: deploy to the dev environment (first run `tools/Test-D365Version.ps1` if the repo has it, and stop on a mismatch), then run the relevant SysTest classes with `run_systest_class`.
+
+Without the MCP tools, build in Visual Studio and fix every error before you finish.
+
 ## Extension Naming Convention
 
+Use the project's naming rules (`AGENTS.md` → Extension Policy). If the project has none, name the extension after the base form and the model:
+
 ```
-<BaseFormName>.<YourPrefix>Extension
+<BaseFormName>.<ModelName>
 ```
 
-Examples:
-- `InventTable.abExtension`
-- `SalesTable.abExtension`
-- `CustTable.myExtension`
+Examples (model `AltaBeacon`):
+- `InventTable.AltaBeacon`
+- `SalesTable.AltaBeacon`
+
+A Chain of Command class you add alongside follows the class rule, `<prefix><Kind>_<BaseName>_Extension` (for example `abTable_InventTable_Extension`), and must end in `_Extension`.
 
 ## AxFormExtension Template
 
@@ -49,7 +72,7 @@ Examples:
 <?xml version="1.0" encoding="utf-8"?>
 <AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns="Microsoft.Dynamics.AX.Metadata.V6">
-	<Name>InventTable.abExtension</Name>
+	<Name>InventTable.AltaBeacon</Name>
 	<Customizations />
 	<ExtensionComponents>
 		<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
@@ -69,7 +92,7 @@ Examples:
 <?xml version="1.0" encoding="utf-8"?>
 <AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns="Microsoft.Dynamics.AX.Metadata.V6">
-	<Name>InventTable.abExtension</Name>
+	<Name>InventTable.AltaBeacon</Name>
 	<Customizations />
 	<ExtensionComponents>
 		<AxFormExtensionComponent xmlns="" i:type="AxFormExtensionComponentControl">
@@ -277,14 +300,14 @@ Methods are NOT added in the form extension XML. Instead, create a separate **ex
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableForm_abExtension</Name>
+	<Name>abForm_InventTable_Extension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension class for InventTable form.
 /// </summary>
 [ExtensionOf(formStr(InventTable))]
-final class InventTableForm_abExtension
+final class abForm_InventTable_Extension
 {
 }
 ]]></Declaration>
@@ -325,14 +348,14 @@ final class InventTableForm_abExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableFormDS_abExtension</Name>
+	<Name>abFormDS_InventTable_InventTable_Extension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension for InventTable form data source.
 /// </summary>
 [ExtensionOf(formDataSourceStr(InventTable, InventTable))]
-final class InventTableFormDS_abExtension
+final class abFormDS_InventTable_InventTable_Extension
 {
 }
 ]]></Declaration>
@@ -377,14 +400,14 @@ final class InventTableFormDS_abExtension
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-	<Name>InventTableFormCtrl_abExtension</Name>
+	<Name>abFormCtrl_InventTable_ItemId_Extension</Name>
 	<SourceCode>
 		<Declaration><![CDATA[
 /// <summary>
 /// Extension for specific form control.
 /// </summary>
 [ExtensionOf(formControlStr(InventTable, ItemId))]
-final class InventTableFormCtrl_abExtension
+final class abFormCtrl_InventTable_ItemId_Extension
 {
 }
 ]]></Declaration>
@@ -431,20 +454,20 @@ Common parent control patterns:
 Add to the ItemGroup:
 
 ```xml
-<Content Include="AxFormExtension\InventTable.abExtension.xml">
+<Content Include="AxFormExtension\InventTable.AltaBeacon.xml">
   <SubType>Content</SubType>
-  <Name>InventTable.abExtension</Name>
-  <Link>Form Extensions\InventTable.abExtension</Link>
+  <Name>InventTable.AltaBeacon</Name>
+  <Link>Form Extensions\InventTable.AltaBeacon</Link>
 </Content>
 ```
 
 If you also created CoC extension classes:
 
 ```xml
-<Content Include="AxClass\InventTableForm_abExtension.xml">
+<Content Include="AxClass\abForm_InventTable_Extension.xml">
   <SubType>Content</SubType>
-  <Name>InventTableForm_abExtension</Name>
-  <Link>Classes\InventTableForm_abExtension</Link>
+  <Name>abForm_InventTable_Extension</Name>
+  <Link>Classes\abForm_InventTable_Extension</Link>
 </Content>
 ```
 
@@ -456,7 +479,7 @@ If you also created CoC extension classes:
 - [ ] Add controls with correct type, data binding, and position
 - [ ] Create CoC extension class for method overrides/additions
 - [ ] Add labels to label file
-- [ ] Normalize all XML files to CRLF
+- [ ] Run the encoding check on every XML file written (`tools/Test-D365Encoding.ps1 -Fix`, or the snippet above)
 - [ ] Add artifacts to .rnrproj file
 - [ ] Build and test form extension
 - [ ] Verify controls appear in correct location
