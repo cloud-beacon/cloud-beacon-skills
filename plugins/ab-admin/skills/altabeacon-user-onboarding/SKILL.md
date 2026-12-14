@@ -32,11 +32,15 @@ anything. If you can't read it, stop and ask Chad Dalton; don't guess any value.
 
 ## Steps
 
-1. **Get the list:** full first and last name for each person, and their country if not the US
-   (usage location decides which licenses can be assigned).
+1. **Get the list:** full first and last name, **country** (usage location decides which licenses
+   can be assigned) and **time zone** for each person. Time zone matters for time entry: Dataverse
+   stamps entries in the user's own zone, so a wrong one shifts hours onto the wrong day. Record
+   each person's country and time zone on the GBrain page.
 2. **Sign in** to the Alta Beacon tenant (MFA required):
    `az login --tenant <tenant id> --scope "https://graph.microsoft.com//.default"`
-3. **Input CSV** (UTF-8): `FirstName,LastName` plus optional `Alias` and `UsageLocation` (default `US`).
+3. **Input CSV** (UTF-8): `FirstName,LastName` plus optional `Alias`, `UsageLocation` (two-letter
+   country, default `US`) and `TimeZone` (kept for the time-entry step; the script ignores it).
+   To fix a country later: `PATCH /users/<upn>` with `{"usageLocation":"IN"}`.
 4. **Dry run:** `scripts/new-users.ps1 -TenantId <id> -InputCsv <csv>`. Reports what would be
    created and flags any address already in use. Writes nothing.
 5. **Approval**, then **create:** add `-Create`. Accounts are enabled, have a usage location, and a
@@ -63,6 +67,20 @@ anything. If you can't read it, stop and ask Chad Dalton; don't guess any value.
    pac admin assign-user --environment <environment url> --user <user in that tenant> --role "<security role>"
    ```
    Dataverse won't add an unlicensed user, so license first.
+
+   **Then set their Dataverse time zone** - new users get the environment's zone, not theirs.
+   Token: `az account get-access-token --tenant <environment tenant id> --resource <environment url>`.
+   Find the id (`GET /api/data/v9.2/systemusers?$filter=domainname eq '<user>'&$select=systemuserid`),
+   then `PATCH /api/data/v9.2/usersettingscollection(<systemuserid>)` with `{"timezonecode": N}`
+   and read it back. Codes: Eastern (US & Canada) 35, Central 20, Mountain 10, Arizona 15,
+   Pacific 4, Mexico City 29, India 190, Madrid/Paris 105.
+
+   **Mailbox time zone** (once the license has created the mailbox): `PATCH /users/<upn>/mailboxSettings`
+   with `{"timeZone":"<Windows name>"}` - e.g. `Eastern Standard Time`, `Central Standard Time`,
+   `Mountain Standard Time`, `US Mountain Standard Time` (Arizona), `Pacific Standard Time`,
+   `Central Standard Time (Mexico)`, `India Standard Time`, `Romance Standard Time` (Spain). Needs
+   `MailboxSettings.ReadWrite`; if the `az` token gets a 403, use the Exchange admin center or let
+   the person pick it at first Outlook sign-in.
 9. **Welcome email:** fill `templates/welcome-email.md` and hand the finished text to Chad (or an
    Outlook draft). Never send it; the temporary password goes separately (Teams, text, or phone).
 10. **Hand-off:** where the password file is (delete it after distributing). If licensing is
