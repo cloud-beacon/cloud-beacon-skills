@@ -1,13 +1,14 @@
 ---
 name: xpp-code-review
-description: Alta Beacon's D365 Finance & Operations X++ code review framework — 19 categories of concrete, severity-rated checks (naming, performance, transactions, error handling, security, Chain of Command, labels, data entities/DMF, and more). Use this whenever reviewing, critiquing, or sanity-checking X++ or D365 F&O objects (classes, tables, forms, data entities, EDTs, enums, extension/augmentation classes), reviewing a TFVC shelveset or changeset or pull request, or even while writing or editing X++ and wanting it to conform to review standards — even if the user doesn't say the word "review". Trigger on D365 F&O, Dynamics 365 F&O, X++, AX, FinOps code quality, or "does this look right" questions about D365 objects.
+description: Alta Beacon's D365 Finance & Operations X++ code review framework — 20 categories of concrete, severity-rated checks (naming, performance, transactions, error handling, security, Chain of Command, labels, data entities/DMF, and more). Use this whenever reviewing, critiquing, or sanity-checking X++ or D365 F&O objects (classes, tables, forms, data entities, EDTs, enums, extension/augmentation classes), reviewing a TFVC shelveset or changeset or pull request, or even while writing or editing X++ and wanting it to conform to review standards — even if the user doesn't say the word "review". Trigger on D365 F&O, Dynamics 365 F&O, X++, AX, FinOps code quality, or "does this look right" questions about D365 objects.
 ---
 
 # X++ Code Review Framework — D365 F&O
 
 Apply this checklist when reviewing X++. Each category states what triggers a finding and at
 what severity. Categories 1–14 are Alta Beacon's standards plus Microsoft D365 FO guidance;
-15–19 cover extension-based, integration-heavy delivery. Be specific and kind: cite evidence
+15–19 cover extension-based, integration-heavy delivery; 20 checks customization tiers
+against the approved design. Be specific and kind: cite evidence
 as `path :: method/area`, prefer "consider X because Y" over bare verdicts, and separate
 objective violations from taste.
 
@@ -39,6 +40,8 @@ objective violations from taste.
 | **Error** | Must fix — blocks check-in. Perf bugs, missing error handling, security, dropped base behavior. |
 | **Warning** | Should fix — naming, missing comments on public API, deprecated patterns. |
 | **Info** | Recommendation — organization, alternative patterns. |
+
+These map to the design review's severities: Error = Critical, Warning = Warning, Info = Advisory.
 
 ---
 
@@ -157,7 +160,8 @@ with a rationale).
 
 The codebase is extension-based; review the mechanics:
 - Augmentation classes are `final` with `[ExtensionOf(...)]`; CoC methods call `next` exactly
-  once on the right path. Omitting `next` silently drops base behavior → **Error**.
+  once on the right path. Omitting `next` silently drops base behavior → **Error** (this is
+  Tier 4; see Category 20 for the one exception).
 - Use CoC or event handlers, never overlayering. Any over-layered change → **Error**.
 - Wrapped methods must be hookable (`public`/`protected`, base wrappable); wrapping something
   that won't reliably hook → **Warning**.
@@ -198,6 +202,30 @@ computation that belongs in the view → **Warning**. Cross-company entities han
 `changeCompany`/`DataAreaId` explicitly where required → **Warning**. Staging-table
 transforms run set-based/batched, not row-by-row in `DMFEntityWriter` hooks → **Warning**.
 
+## 20. Customization tier
+
+The same four tiers the design review (FDD review) uses, so a design and its code are judged
+the same way. Classify each changed element:
+
+| Tier | What | Examples |
+|------|------|----------|
+| 1 Configuration | No code | Parameters, feature toggles, setup data |
+| 2 Extension | Adds behavior; standard outcome unchanged | Table/form extensions, event handlers, CoC that calls `next` and keeps its result |
+| 3 Net-new | New objects standard doesn't have | New tables, forms, classes, batch jobs, services |
+| 4 Modify standard | Changes what standard does | CoC that changes the return value or skips `next` (`[Replaceable]`), handlers that skip or override standard validation, altered posting or document flow |
+
+- **Against the approved design** (when the spec has a tier table): code whose tier is higher
+  than the design's tier for that element → **Error** ("tier drift": the design must be
+  updated and re-approved first). Match code to design elements by the object names listed.
+- **Tier 4 marked "Accepted" in the approved design** → **Warning** citing the design and who
+  accepted it, instead of an Error. Skipping `next` on a `[Replaceable]` method is allowed only
+  in this case.
+- **Tier 4 with no approved design**, or not listed in it → **Error**.
+- **Tier 3 with no design** → **Warning**: ask which standard feature was considered.
+- Overlayering is not a tier; it is always an **Error** (Category 15).
+- In the report, list each element with its code tier, design tier and result (Matches /
+  Drift / Accepted Tier 4 / No design).
+
 ---
 
 ## Artifact applicability matrix
@@ -224,11 +252,13 @@ transforms run set-based/batched, not row-by-row in `DMFEntityWriter` hooks → 
 | 17 Set-based caveat | ✓ | ✓ | – | ✓ | – | – |
 | 18 AOT security | ✓ | ✓ | ✓ | ✓ | – | – |
 | 19 Entity/DMF | – | – | – | ✓ | – | – |
+| 20 Customization tier | ✓ | ✓ | ✓ | ✓ | – | – |
 
 ## Report shape (when producing a full review)
 
 Verdict (Approve / Approve with nits / Changes requested / Blocked) + 2–3 sentence summary →
 Spec conformance traceability (one row per requirement: Met / Partial / Missing / Deviates)
+→ Tier check (one row per customized element: code tier, design tier, result)
 → Findings grouped Error / Warning / Info (each: `file::area` — what's wrong — why — fix) →
 What looks good → Open questions for the author. For a quick standalone review, the findings
 + verdict are enough.
