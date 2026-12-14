@@ -5,7 +5,7 @@
     "email": "cdalton@altabeacon.com"
   },
   "metadata": {
-    "description": "Alta Beacon's Claude Code plugins, grouped by team: sales, marketing, D365 development, code review, delivery documents."
+    "description": "Alta Beacon's Claude Code plugins, grouped by team: sales, marketing, D365 development, code review, delivery documents, internal admin."
   },
   "plugins": [
     {
@@ -32,6 +32,11 @@
       "name": "ab-delivery-docs",
       "source": "./plugins/ab-delivery-docs",
       "description": "FDDs, D365 documentation sets, Word generation"
+    },
+    {
+      "name": "ab-admin",
+      "source": "./plugins/ab-admin",
+      "description": "Internal admin: onboard new people into the Alta Beacon Microsoft 365 tenant"
     }
   ]
 }

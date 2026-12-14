@@ -25,6 +25,7 @@ Then install the groups you want:
 /plugin install ab-d365-dev@altabeacon
 /plugin install ab-code-review@altabeacon
 /plugin install ab-delivery-docs@altabeacon
+/plugin install ab-admin@altabeacon
 ```
 
 Or run `/plugin`, open the **altabeacon** marketplace and pick from the list. To get
@@ -125,6 +126,14 @@ Also in this plugin:
 | `d365-create-docs` | The standard module documentation set: Architecture, User Guide, Functional |
 | `docx-survival` | Gotchas for the `docx` npm package when generating Word documents |
 
+### ab-admin: internal administration
+
+| Skill | Use it for |
+|---|---|
+| `altabeacon-user-onboarding` | "Set up an Alta Beacon account for ...": the account, MFA, Microsoft 365 license, Visual Studio for developers, time entry, and the welcome email |
+
+Tenant-specific details aren't in this public repo: tenant IDs, admin accounts, license defaults and the time-entry environment. The skill reads them from the GBrain page **Alta Beacon tenant admin reference** and stops if you can't read it. You also need admin rights in the Alta Beacon tenant.
+
 ## Repository layout
 
 ```
@@ -138,7 +147,8 @@ Also in this plugin:
 │   ├── ab-marketing/       (skills/)
 │   ├── ab-d365-dev/        (skills/, commands/ab-agent.md, hooks/hooks.json + d365-normalize-crlf.ps1)
 │   ├── ab-code-review/     (skills/)
-│   └── ab-delivery-docs/   (skills/)
+│   ├── ab-delivery-docs/   (skills/)
+│   └── ab-admin/           (skills/ with scripts/ and templates/)
 ├── D365-NOTES.md                     # Cross-cutting D365 F&O knowledge
 └── CONTRIBUTING.md                   # How to author skills, commands, hooks and plugins
 ```
