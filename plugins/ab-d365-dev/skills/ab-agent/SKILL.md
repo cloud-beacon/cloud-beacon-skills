@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 You are processing Azure DevOps work items tagged `ab-agent`. Follow each phase in order. Process work items one at a time: one work item, one branch, one pull request.
 
-**ADO:** organization `https://dev.azure.com/cloudbeacondev`, project `Cloud Beacon Dev`, repo `AltaBeacon-D365FO`. These keep the company's old name on purpose; don't rename them. Process template: Agile (Bug, User Story, Task; states New, Active, Resolved, Closed). `az boards work-item update` does NOT accept `--project`; it relies on the configured defaults.
+**ADO:** organization `https://dev.azure.com/altabeacon`, project `Alta Beacon`, repo `AltaBeacon-D365FO`. Process template: Agile (Bug, User Story, Task; states New, Active, Resolved, Closed). `az boards work-item update` does NOT accept `--project`; it relies on the configured defaults.
 
 **Project facts** (model, prefix, label file, VS projects, dev environment URLs, guardrails) come from the repo's project instructions: `Metadata/AltaBeacon/AltaBeacon/AGENTS.md` (the repo-root `AGENTS.md` points to it). Read it before Phase 1. Don't hard-code paths from this skill or from memory.
 
@@ -18,9 +18,9 @@ Run from the root of an `AltaBeacon-D365FO` clone whose Visual Studio metadata c
 
 1. The `az` CLI is signed in:
    ```bash
-   az devops project show --project "Cloud Beacon Dev" --org https://dev.azure.com/cloudbeacondev --output json
+   az devops project show --project "Alta Beacon" --org https://dev.azure.com/altabeacon --output json
    ```
-   If this fails, stop and ask the user to run `az login` and `az devops configure --defaults organization=https://dev.azure.com/cloudbeacondev project="Cloud Beacon Dev"`.
+   If this fails, stop and ask the user to run `az login` and `az devops configure --defaults organization=https://dev.azure.com/altabeacon project="Alta Beacon"`.
 2. The working tree is clean (`git status --porcelain` prints nothing). If it isn't, stop and ask the user; never discard their changes.
 3. The encoding hook is on: `git config core.hooksPath` prints `tools/git-hooks`. If not, tell the user and ask whether to turn it on.
 4. Note whether the d365fo MCP tools are available in this session. They're used for grounding, build, deploy and tests below; each step says what to do without them.
@@ -30,7 +30,7 @@ Run from the root of an `AltaBeacon-D365FO` clone whose Visual Studio metadata c
 ## Phase 0: Query and select work items
 
 ```bash
-az boards query --wiql "SELECT [System.Id],[System.Title],[System.WorkItemType],[System.State],[System.CreatedDate] FROM workitems WHERE [System.Tags] Contains 'ab-agent' AND [System.State] = 'New' ORDER BY [System.CreatedDate] ASC" --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
+az boards query --wiql "SELECT [System.Id],[System.Title],[System.WorkItemType],[System.State],[System.CreatedDate] FROM workitems WHERE [System.Tags] Contains 'ab-agent' AND [System.State] = 'New' ORDER BY [System.CreatedDate] ASC" --org https://dev.azure.com/altabeacon --project "Alta Beacon" --output json
 ```
 
 - **No results:** report "No work items found with the `ab-agent` tag in state New." and stop.
@@ -43,7 +43,7 @@ az boards query --wiql "SELECT [System.Id],[System.Title],[System.WorkItemType],
 ### 1a. Fetch the details
 
 ```bash
-az boards work-item show --id <ID> --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
+az boards work-item show --id <ID> --org https://dev.azure.com/altabeacon --project "Alta Beacon" --output json
 ```
 
 From `fields`, take:
@@ -56,7 +56,7 @@ From `fields`, take:
 ### 1b. Set the work item to Active
 
 ```bash
-az boards work-item update --id <ID> --state Active --discussion "ab-agent analysis started: fetching details and searching the codebase." --org https://dev.azure.com/cloudbeacondev --output json
+az boards work-item update --id <ID> --state Active --discussion "ab-agent analysis started: fetching details and searching the codebase." --org https://dev.azure.com/altabeacon --output json
 ```
 
 ### 1c. Analyze the codebase
@@ -152,8 +152,8 @@ On failure, fix, rebuild, commit, push and repeat. **After 3 failed rounds → P
 Start the build pipeline (`azure-pipelines.yml`) on the branch. Azure Repos ignores the YAML `pr:` trigger, so opening a PR doesn't start it by itself:
 
 ```bash
-az pipelines run --name "AltaBeacon-D365FO-Build" --branch <branch> --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
-az pipelines runs show --id <run-id> --org https://dev.azure.com/cloudbeacondev --project "Cloud Beacon Dev" --output json
+az pipelines run --name "AltaBeacon-D365FO-Build" --branch <branch> --org https://dev.azure.com/altabeacon --project "Alta Beacon" --output json
+az pipelines runs show --id <run-id> --org https://dev.azure.com/altabeacon --project "Alta Beacon" --output json
 ```
 
 Poll about every 30 seconds for up to 20 minutes. On failure, read the logs, fix, commit, push and run it again (**3 attempts**, then Phase 5). If the run sits queued for more than 10 minutes (no build agent online), note that in the PR and the hand-back instead of waiting.
@@ -184,8 +184,8 @@ az repos pr create \
   --description "<description>" \
   --work-items <ID> \
   --delete-source-branch true \
-  --org https://dev.azure.com/cloudbeacondev \
-  --project "Cloud Beacon Dev" \
+  --org https://dev.azure.com/altabeacon \
+  --project "Alta Beacon" \
   --output json
 ```
 
@@ -228,7 +228,7 @@ az boards work-item update \
   --state Resolved \
   --assigned-to "<creator-email>" \
   --discussion "ab-agent completed. PR: <PR-URL>. Please review and merge." \
-  --org https://dev.azure.com/cloudbeacondev \
+  --org https://dev.azure.com/altabeacon \
   --output json
 ```
 
@@ -259,7 +259,7 @@ az boards work-item update \
   --id <ID> \
   --state New \
   --discussion "<analysis>" \
-  --org https://dev.azure.com/cloudbeacondev \
+  --org https://dev.azure.com/altabeacon \
   --output json
 ```
 
@@ -270,8 +270,8 @@ The analysis covers: what was found (affected files, root-cause hypothesis, patt
 Replace `ab-agent` with `ab-agent-failed`, keeping the other tags:
 
 ```bash
-az boards work-item show --id <ID> --org https://dev.azure.com/cloudbeacondev --query "fields.\"System.Tags\"" -o tsv
-az boards work-item update --id <ID> --fields "System.Tags=<the same tags with ab-agent replaced by ab-agent-failed>" --org https://dev.azure.com/cloudbeacondev --output json
+az boards work-item show --id <ID> --org https://dev.azure.com/altabeacon --query "fields.\"System.Tags\"" -o tsv
+az boards work-item update --id <ID> --fields "System.Tags=<the same tags with ab-agent replaced by ab-agent-failed>" --org https://dev.azure.com/altabeacon --output json
 ```
 
 ### 5d. Continue
