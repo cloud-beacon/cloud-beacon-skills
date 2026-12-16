@@ -31,7 +31,7 @@
     {
       "name": "ab-delivery-docs",
       "source": "./plugins/ab-delivery-docs",
-      "description": "FDDs, D365 documentation sets, Word generation"
+      "description": "D365 documentation sets, Word generation"
     },
     {
       "name": "ab-admin",
