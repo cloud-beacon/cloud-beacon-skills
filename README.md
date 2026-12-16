@@ -122,7 +122,6 @@ Also in this plugin:
 
 | Skill | Use it for |
 |---|---|
-| `fdd-chain` | A Functional Design Document from a discovery transcript, requirements or notes |
 | `d365-create-docs` | The standard module documentation set: Architecture, User Guide, Functional |
 | `docx-survival` | Gotchas for the `docx` npm package when generating Word documents |
 
