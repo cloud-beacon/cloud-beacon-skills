@@ -13,6 +13,8 @@ Turns a one-line quote into a downloadable PNG using Chad's existing branded tem
 
 ## Steps
 
+**Tools.** These are the Canva connector's tools as of 2026-12-30 (`start-editing-transaction`, `perform-editing-operations` and `commit-editing-transaction` are gone). If only an `authenticate` tool shows up, run it and have Chad sign in to Canva first.
+
 1. **Find the template.**
    Call `mcp__claude_ai_Canva__search-designs` with `query: "LinkedIn Quote Card"`, `sort_by: relevance`.
    Take the top result whose title is exactly `LinkedIn Quote Card`.
@@ -21,34 +23,33 @@ Turns a one-line quote into a downloadable PNG using Chad's existing branded tem
 2. **Copy the template** so edits don't touch the source.
    `mcp__claude_ai_Canva__copy-design` with the template's design ID. Grab the new design's ID and `edit_url` from the response.
 
-3. **Open an editing transaction on the copy.**
-   `mcp__claude_ai_Canva__start-editing-transaction` with the copied design ID.
-   Save the `transaction_id` and the `pages` array from the response — both are required for the next call.
+3. **Open the copy for editing.**
+   `mcp__claude_ai_Canva__read-design` with the copied design ID, `open_transaction: true`, and `filter: { "fields": ["design_content", "thumbnails"] }`.
+   Save the `transaction_id`. The response also returns Canva's current `code_guide`; if it disagrees with the steps below, follow the guide.
 
-4. **Identify the quote text element.** The response lists three text elements. Pick the one whose `regions[0].text` is **neither** `Chad Dalton` **nor** starts with `@` — that's the quote body. Do not hardcode element IDs; they can drift.
+4. **Identify the quote text element.** The response lists three text elements. Pick the one whose `textRegions[0].characters` is **neither** `Chad Dalton` **nor** starts with `@` — that's the quote body. Use its `locator_id`. Do not hardcode element IDs; they can drift.
 
-5. **Show the current thumbnail** to the user (from the `thumbnails[0].url` field) so they can see the "before" state. This is a Canva requirement.
+5. **Replace the quote text.**
+   `mcp__claude_ai_Canva__edit-design-v2` with the `transaction_id`, `page_index: 1`, `finalize: "keep_open"` and this `code`:
+   ```js
+   const ops = [];
+   ops.push(replace_text({ locator_id: "<quote locator_id>", text: "<line one>\n<line two>" }));
+   return ops;
+   ```
+   Use `\n` to break the line where it reads best. If a quote contains double quotes or backslashes, escape them.
 
-6. **Replace the quote text.**
-   `mcp__claude_ai_Canva__perform-editing-operations` with:
-   - `transaction_id` from step 3
-   - `page_index: 1`
-   - `pages` echoed back from step 3
-   - one operation: `{ "type": "replace_text", "element_id": "<quote element id>", "text": "<user's quote>" }`
+6. **Check the response.** Confirm the quote text is right and there are no `layout_warnings`. A thumbnail may not be available (`thumbnails_unavailable`); that is normal, and step 10 covers the visual check. If the quote runs past 3 lines (box height over about 201), tighten the wording rather than resizing the box.
 
-7. **Show the updated thumbnail** from the response so the user can eyeball the wrap and confirm. If it looks bad (text overflows or wraps awkwardly), offer to tighten the wording rather than resizing the box.
+7. **Commit.** Call `mcp__claude_ai_Canva__edit-design-v2` again with the same `transaction_id`, `finalize: "commit"` and no `code`. Edits are lost without this step.
 
-8. **Commit.**
-   `mcp__claude_ai_Canva__commit-editing-transaction` with the transaction ID.
-
-9. **Export.**
-   `mcp__claude_ai_Canva__export-design` with the copied design ID and:
+8. **Export.**
+   `mcp__claude_ai_Canva__export-design` with the copied design ID and `format`:
    ```json
    { "type": "png", "width": 1200, "height": 1500, "lossless": true }
    ```
    Do not set `transparent_background` unless the user asks — the template has a navy background and needs it opaque.
 
-10. **Download to the workspace.** Save the PNG into `c:/Users/ChadDalton/source/repos/Chad-LinkedIn-Content/quote-cards/` (create the folder if it doesn't exist) using `curl -s -o <path> "<export url>"`. Filename convention:
+9. **Download to the workspace.** Save the PNG into the `quote-cards/` folder of the `Chad-LinkedIn-Content` repo (usually checked out next to the current repo; if it isn't there, ask where to save it; create the folder if it doesn't exist) using `curl -s -o <path> "<export url>"`. Filename convention:
 
     ```
     YYYY-MM-DD-<short-slug>.png
@@ -59,10 +60,12 @@ Turns a one-line quote into a downloadable PNG using Chad's existing branded tem
 
     This mirrors how `Post_Library.md` indexes posts by `MM/DD/YY — Topic [Tier]` — same date-first ordering, so scanning the folder lines up with scanning the Library.
 
+10. **Look at the exported image.** Open the downloaded PNG and check the wording, the line breaks and that nothing is cut off before showing it to the user. To change the quote later, edit the same copy from step 3 and replace the old PNG, so only one card exists per post.
+
 11. **Return** the local file path (as a clickable relative link so it opens in VS Code), the Canva `edit_url` from step 2, and the raw download URL as a backup. Note the raw URL is a short-lived signed S3 link (~12 hours); the local copy is the durable artifact.
 
 ## Notes
 - Do **not** edit the original template design (`DAGx0xobY0Q`). Always work on a copy.
-- The template is a fixed-page (non-responsive) design, so `replace_text`, `find_and_replace_text`, `format_text`, `update_fill`, `resize_element`, and `position_element` are all allowed if the user asks for a variant.
+- The template is a fixed-page (non-responsive) design, so `replace_text`, `find_and_replace_text`, `format_text`, `update_fill`, `resize`, and `move` are all allowed if the user asks for a variant.
 - Name/handle live in separate text elements. If the user ever asks to change author attribution, target those two elements the same way.
 - If the post gets published on a different date than the draft date used in the filename, rename the file at publish time so it still lines up with the Post_Library section header.
