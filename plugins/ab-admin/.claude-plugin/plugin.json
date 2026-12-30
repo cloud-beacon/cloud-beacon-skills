@@ -1,0 +1,6 @@
+{
+  "name": "ab-admin",
+  "description": "Alta Beacon internal administration: onboard new people into the Microsoft 365 tenant (account, MFA, licenses, Visual Studio, time entry, welcome email).",
+  "version": "1.0.0",
+  "author": { "name": "Alta Beacon" }
+}
