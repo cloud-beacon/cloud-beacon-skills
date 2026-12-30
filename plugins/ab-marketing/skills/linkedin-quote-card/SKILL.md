@@ -8,7 +8,7 @@ description: Generate an Alta Beacon LinkedIn quote card in Canva by cloning Cha
 Turns a one-line quote into a downloadable PNG using Chad's existing branded template. The template already has his avatar, name (`Chad Dalton`), and handle (`@dynamicschad`) locked in — only the quote text changes per post.
 
 ## Inputs
-- **Quote text** — the single line that goes on the card. Ask the user if not provided. Keep it short enough to fit two lines at the template's font size (~65-75 characters is the sweet spot; the box will wrap up to ~3 lines but 4+ looks cramped).
+- **Quote text** — the single line that goes on the card. Ask the user if not provided. Use the post's **takeaway, not its opening line**: the hook already sits right above the image, so repeating it adds nothing. The line should make sense to someone who sees only the card. Keep it short enough to fit two lines at the template's font size (~65-75 characters is the sweet spot; the box will wrap up to ~3 lines but 4+ looks cramped).
 - **Export format** (optional) — defaults to PNG, 1200×1500, lossless, opaque background. Only deviate if the user asks.
 
 ## Steps
